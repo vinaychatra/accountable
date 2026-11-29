@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Dashboard · Accountable (mockup A)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/a.css">
+<style>
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); padding: 22px 8px; }
+  .figure { padding: 0 24px; }
+  .figure + .figure { box-shadow: -1px 0 0 var(--divider); }
+  .figure .label { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .figure .value { font-family: var(--mono); font-size: 30px; font-weight: 600; letter-spacing: -.03em; margin: 6px 0 2px; }
+  .figure .value small { font: 500 12px var(--sans); color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+  .figure .sub { font-size: 13px; color: var(--muted); }
+
+  .grid-1 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; margin-top: 20px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-top: 20px; }
+  .stretch { display: flex; flex-direction: column; }
+
+  .funnel-a { display: flex; flex-direction: column; justify-content: space-between; flex: 1; gap: 10px; padding-bottom: 4px; }
+  .frow .top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .frow .name { font-weight: 600; font-size: 13.5px; display: flex; align-items: center; gap: 7px; }
+  .frow .name .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .frow .val { font-size: 13px; color: var(--muted); }
+  .frow .val .num { color: var(--mid); font-weight: 600; font-size: 13.5px; margin-right: 6px; }
+  .fbar { height: 20px; border-radius: 0 4px 4px 0; }
+  .frow .share { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .list { list-style: none; }
+  .fu { display: grid; grid-template-columns: 18px 1fr; gap: 12px; align-items: start; padding: 9px 0; }
+  .fu + .fu { box-shadow: 0 -1px 0 var(--divider); }
+  .fu .t { font-weight: 500; }
+  .fu .meta { display: flex; justify-content: space-between; gap: 12px; font-size: 12.5px; margin-top: 1px; }
+  .fu .when { color: var(--muted); white-space: nowrap; }
+  .fu .when.over { color: var(--rasp-t); font-weight: 600; }
+  .group { font-size: 12px; font-weight: 600; color: var(--muted); margin: 6px 0 2px; }
+
+  .ra { display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; padding: 9px 0; align-items: start; }
+  .ra + .ra { box-shadow: 0 -1px 0 var(--divider); }
+  .ra .ic { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; }
+  .ra .t { font-size: 13.5px; line-height: 1.4; }
+  .ra .on { font-size: 12.5px; }
+  .ra .ago { font-size: 12px; color: var(--muted); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="sub">Sunday, Nov 29, 2026</p>
+      </div>
+      <button class="btn btn-primary" id="new"></button>
+    </header>
+
+    <section class="panel figures" id="figures" aria-label="Headline figures"></section>
+
+    <div class="grid-1">
+      <section class="panel">
+        <div class="ptitle"><div><h2>Revenue won</h2><p>Last 6 months, by close date</p></div></div>
+        <div id="line"></div>
+      </section>
+      <section class="panel">
+        <div class="ptitle"><div><h2>Deals won and lost</h2><p>Last 6 months</p></div>
+          <div class="legend"><span><i style="background:#073B4C"></i>Won</span><span><i style="background:#7E969D"></i>Lost</span></div></div>
+        <div id="bars"></div>
+      </section>
+    </div>
+
+    <div class="grid-2">
+      <section class="panel stretch">
+        <div class="ptitle"><div><h2>Sales funnel</h2><p>Value that reached each stage, all 20 deals</p></div></div>
+        <div class="funnel-a" id="funnel"></div>
+      </section>
+      <section class="panel">
+        <div class="ptitle"><div><h2>Follow-ups</h2><p>Overdue and due in the next 7 days</p></div></div>
+        <ul class="list" id="fu"></ul>
+      </section>
+      <section class="panel">
+        <div class="ptitle"><div><h2>Recent activity</h2><p>Latest across all deals and contacts</p></div></div>
+        <ul class="list" id="ra"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="shared/mockup.js"></script>
+<script src="shared/a.js"></script>
+<script>
+  const { money, icon } = M;
+  A.sidebar('dashboard');
+  document.getElementById('new').innerHTML = icon('plus', 16) + 'New deal';
+
+  const tm = M.thisMonth, lm = M.lastMonth;
+  document.getElementById('figures').innerHTML = [
+    ['Open pipeline', money(M.board.value), `${M.board.count} open deals`],
+    ['Expected revenue', money(M.board.exp), 'From open deals, by probability'],
+    ['Revenue won in November', money(tm.revenue), `October: ${money(lm.revenue)}`],
+    ['Deals won in November', String(tm.won), `October: ${lm.won}`],
+  ].map(([l, v, s], i) => `<div class="figure"><div class="label">${l}</div>
+      <div class="value">${v}${i < 3 ? '<small>USD</small>' : ''}</div><div class="sub">${s}</div></div>`).join('');
+
+  const max = M.FUNNEL[0].value;
+  document.getElementById('funnel').innerHTML = M.FUNNEL.map((f) => `
+    <div class="frow">
+      <div class="top"><div class="name"><span class="dot" style="background:${f.fill}"></span>${f.label}</div>
+        <div class="val"><span class="num">${money(f.value)}</span>${M.plural(f.count, 'deal')}</div></div>
+      <div class="fbar" style="width:${(f.value / max) * 100}%;background:${f.fill}"></div>
+      <div class="share">${f.share === null ? 'Every deal starts here' : f.share + '% of the value carried on from ' + M.FUNNEL[M.FUNNEL.indexOf(f) - 1].label}</div>
+    </div>`).join('');
+
+  M.lineChart(document.getElementById('line'), {
+    values: M.MONTHS.map((m) => m.revenue), labels: M.MONTHS.map((m) => m.label),
+    color: '#06D6A0', area: true, height: 270, endLabel: true, tip: M.revenueTip,
+    aria: 'Revenue won by month, last 6 months',
+  });
+  M.outcomeBars(document.getElementById('bars'), { mode: 'grouped', height: 270 });
+
+  const F = M.FOLLOW_UPS;
+  const fuRow = (f, over) => `<li class="fu"><button class="tick" aria-label="Mark done"></button>
+      <div><div class="t">${f.text}</div>
+        <div class="meta"><a href="#">${f.on}</a><span class="when ${over ? 'over' : ''}">${f.when}</span></div></div></li>`;
+  document.getElementById('fu').innerHTML =
+    `<li class="group">Overdue</li>` + F.overdue.map((f) => fuRow(f, true)).join('') +
+    `<li class="group" style="margin-top:10px">Upcoming</li>` + F.upcoming.map((f) => fuRow(f, false)).join('');
+
+  document.getElementById('ra').innerHTML = M.RECENT.slice(0, 6).map((r) => {
+    const t = M.TYPE[r.type];
+    return `<li class="ra"><span class="ic" style="background:${t.tint};color:${t.text}">${icon(t.icon, 15)}</span>
+      <div><div class="t">${r.text}</div><a class="on" href="#">${r.on}</a></div><span class="ago">${r.ago}</span></li>`;
+  }).join('');
+</script>
+</body>
+</html>

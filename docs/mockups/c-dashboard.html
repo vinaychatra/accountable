@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Dashboard · Accountable (mockup C)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/c.css">
+<style>
+  .head { display: flex; align-items: flex-end; gap: 24px; margin-bottom: 24px; }
+  .head h1 { font-family: var(--serif); font-weight: 400; font-size: 44px; line-height: 1; letter-spacing: -.01em; }
+  .head .sub { color: var(--muted); margin-top: 8px; }
+  .figs { margin-left: auto; display: flex; gap: 34px; align-items: flex-end; }
+  .fig .l { font-size: 12.5px; color: var(--muted); }
+  .fig .v { font-family: var(--mono); font-size: 26px; font-weight: 600; letter-spacing: -.035em; line-height: 1.15; }
+  .fig .v small { font: 500 11.5px var(--sans); color: var(--muted); margin-left: 5px; letter-spacing: 0; }
+  .fig .s { font-size: 12px; color: var(--muted); }
+  .head .btn { margin-left: 8px; align-self: center; }
+
+  .cols { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 20px; }
+  .left { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .chartsrow { flex: 1; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; }
+  .chartsrow .panel { display: flex; flex-direction: column; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 6px; }
+
+  .fn-name { font: 600 13.5px var(--sans); fill: var(--mid); }
+  .fn-val { font: 600 15px var(--mono); fill: var(--mid); letter-spacing: -.02em; }
+  .fn-sub { font: 12px var(--sans); fill: var(--muted); }
+  .fn-share { font: 600 12px var(--mono); fill: var(--mid); }
+
+  .aside { display: flex; flex-direction: column; padding: 22px 22px 18px; }
+  .aside h2 { font-size: 16px; font-weight: 600; }
+  .group { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 2px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .group.over { color: var(--rasp-t); }
+  .group .n { font-family: var(--mono); font-size: 12px; }
+  .fu { display: grid; grid-template-columns: 18px 1fr auto; gap: 11px; padding: 7px 0; align-items: start; list-style: none; }
+  .fu .t { font-weight: 500; font-size: 13.5px; line-height: 1.35; }
+  .fu a { font-size: 12.5px; }
+  .fu .w { font-size: 12px; color: var(--muted); white-space: nowrap; padding-top: 1px; }
+  .fu .w.over { color: var(--rasp-t); font-weight: 600; }
+  .sep { height: 1px; background: var(--divider); margin: 18px -22px 18px; }
+
+  .tl { list-style: none; position: relative; margin-top: 10px; }
+  .tl::before { content: ''; position: absolute; left: 13px; top: 8px; bottom: 8px; width: 2px; background: var(--divider); border-radius: 2px; }
+  .tl li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 7px 0; position: relative; }
+  .tl .ic { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff; position: relative; }
+  .tl .t { font-size: 13.5px; line-height: 1.35; }
+  .tl .m { font-size: 12px; color: var(--muted); margin-top: 1px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail"></aside>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Good evening</h1>
+        <p class="sub">Sunday, Nov 29, 2026. Here's how sales are going.</p>
+      </div>
+      <div class="figs" id="figs"></div>
+      <button class="btn btn-primary" id="new"></button>
+    </header>
+
+    <div class="cols">
+      <div class="left">
+        <section class="panel">
+          <div class="ptitle"><h2>Sales funnel</h2><p>Value that reached each stage, all 20 deals</p></div>
+          <div id="funnel"></div>
+          <p class="note">A deal counts in every stage up to the furthest one it reached. The percentages show how much value carried on to the next stage.</p>
+        </section>
+        <div class="chartsrow">
+          <section class="panel">
+            <div class="ptitle"><h2>Revenue won</h2><p>Last 6 months</p></div>
+            <div id="line" style="flex:1"></div>
+          </section>
+          <section class="panel">
+            <div class="ptitle"><h2>Deals won and lost</h2>
+              <div class="legend"><span><i style="background:#073B4C"></i>Won, above</span><span><i style="background:#7E969D"></i>Lost, below</span></div></div>
+            <div id="bars" style="flex:1"></div>
+          </section>
+        </div>
+      </div>
+
+      <section class="panel aside">
+        <h2>Follow-ups</h2>
+        <ul id="fu"></ul>
+        <div class="sep"></div>
+        <h2>Recent activity</h2>
+        <ul class="tl" id="tl"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="shared/mockup.js"></script>
+<script src="shared/c.js"></script>
+<script>
+  const { money, icon } = M;
+  C.rail('dashboard');
+  document.getElementById('new').innerHTML = icon('plus', 16) + 'New deal';
+  const tm = M.thisMonth, lm = M.lastMonth;
+  document.getElementById('figs').innerHTML = [
+    ['Open pipeline', money(M.board.value), `${M.board.count} open deals`, true],
+    ['Expected revenue', money(M.board.exp), 'From open deals', true],
+    ['Won in November', money(tm.revenue), `October: ${money(lm.revenue)}`, true],
+    ['Deals won', String(tm.won), 'In November', false],
+  ].map(([l, v, s, usd]) => `<div class="fig"><div class="l">${l}</div><div class="v">${v}${usd ? '<small>USD</small>' : ''}</div><div class="s">${s}</div></div>`).join('');
+
+  // Follow-ups, grouped
+  const F = M.FOLLOW_UPS;
+  const row = (f, over) => `<li class="fu"><button class="tick" aria-label="Mark done"></button>
+      <div><div class="t">${f.text}</div><a href="#">${f.on}</a></div><span class="w ${over ? 'over' : ''}">${f.when.replace(' overdue', ' late')}</span></li>`;
+  const today = F.upcoming.filter((f) => f.group === 'Today');
+  const week = F.upcoming.filter((f) => f.group !== 'Today');
+  document.getElementById('fu').innerHTML =
+    `<li class="group over"><span>Overdue</span><span class="n">${F.overdue.length}</span></li>${F.overdue.map((f) => row(f, true)).join('')}` +
+    `<li class="group"><span>Today</span><span class="n">${today.length}</span></li>${today.map((f) => row(f)).join('')}` +
+    `<li class="group"><span>Next 7 days</span><span class="n">${week.length}</span></li>${week.map((f) => row(f)).join('')}`;
+
+  document.getElementById('tl').innerHTML = M.RECENT.slice(0, 4).map((r) => {
+    const t = M.TYPE[r.type];
+    return `<li><span class="ic" style="background:${t.tint};color:${t.text}">${icon(t.icon, 14)}</span>
+      <div><div class="t">${r.text}</div><div class="m"><a href="#">${r.on}</a>, ${r.ago.toLowerCase().startsWith('nov') ? r.ago : r.ago.toLowerCase()}</div></div></li>`;
+  }).join('');
+
+  const avail = (el) => { const p = el.closest('.panel'); return p.clientHeight - (el.offsetTop - p.offsetTop) - 20; };
+
+  // Funnel as a flow: one bar per stage, height by value, joined by bands that narrow to the next stage.
+  function funnel() {
+    const el = document.getElementById('funnel');
+    const W = el.clientWidth, F = M.FUNNEL, max = F[0].value;
+    const bw = 104, gapW = (W - F.length * bw) / (F.length - 1), Hmax = 184, top = 66, cy = top + Hmax / 2, H = top + Hmax + 6;
+    const x = (i) => i * (bw + gapW), h = (v) => (v / max) * Hmax;
+    let s = `<svg width="${W}" height="${H}" role="img" aria-label="Sales funnel: value that reached each stage">`;
+    F.forEach((f, i) => {
+      if (i < F.length - 1) {
+        const n = F[i + 1], x0 = x(i) + bw + 2, x1 = x(i + 1) - 2;
+        s += `<path d="M${x0} ${cy - h(f.value) / 2} L${x1} ${cy - h(n.value) / 2} L${x1} ${cy + h(n.value) / 2} L${x0} ${cy + h(f.value) / 2} Z" fill="${n.fill}" opacity=".16"/>`;
+        const mx = (x0 + x1) / 2;
+        s += `<rect x="${mx - 24}" y="${cy - 12}" width="48" height="24" rx="12" fill="#fff"/>`;
+        s += `<text x="${mx}" y="${cy + 4}" text-anchor="middle" class="fn-share">${n.share}%</text>`;
+      }
+      const hh = h(f.value);
+      s += `<rect x="${x(i)}" y="${cy - hh / 2}" width="${bw}" height="${hh}" rx="6" fill="${f.fill}"><title>${f.label}: ${money(f.value)}, ${M.plural(f.count, 'deal')}</title></rect>`;
+      s += `<circle cx="${x(i) + 5}" cy="11" r="4.5" fill="${f.fill}"/>`;
+      s += `<text x="${x(i) + 15}" y="16" class="fn-name">${f.label}</text>`;
+      s += `<text x="${x(i)}" y="38" class="fn-val">${money(f.value)}</text>`;
+      s += `<text x="${x(i)}" y="55" class="fn-sub">${M.plural(f.count, 'deal')}</text>`;
+    });
+    el.innerHTML = s + '</svg>';
+  }
+
+  document.fonts.ready.then(() => {
+    funnel();
+    const line = document.getElementById('line'), bars = document.getElementById('bars');
+    const lh = avail(line), bh = avail(bars);
+    M.lineChart(line, {
+      values: M.MONTHS.map((m) => m.revenue), labels: M.MONTHS.map((m) => m.label),
+      color: '#06D6A0', area: true, height: lh, endLabel: true, tip: M.revenueTip,
+      aria: 'Revenue won by month, last 6 months',
+    });
+    M.outcomeBars(bars, { mode: 'diverging', height: bh });
+  });
+</script>
+</body>
+</html>

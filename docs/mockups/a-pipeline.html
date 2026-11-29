@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Pipeline · Accountable (mockup A)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared/base.css">
+<link rel="stylesheet" href="shared/a.css">
+<style>
+  .app { height: 100vh; }
+  .main { display: flex; flex-direction: column; height: 100vh; padding-bottom: 20px; }
+  .head { align-items: center; }
+  .summary { display: flex; align-items: center; gap: 28px; margin-left: auto; margin-right: 24px; }
+  .summary div { display: grid; }
+  .summary .l { font-size: 12.5px; color: var(--muted); }
+  .summary .v { font-family: var(--mono); font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+  .summary .v small { font: 500 11px var(--sans); color: var(--muted); margin-left: 4px; letter-spacing: 0; }
+
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+  .col { display: flex; flex-direction: column; min-height: 0; background: #E7EEF0; border-radius: 14px; padding: 12px 8px 8px; }
+  .chead { padding: 0 6px 10px; }
+  .chead .row { display: flex; align-items: center; gap: 8px; }
+  .chead .name { font-weight: 600; font-size: 14px; }
+  .chead .dot { width: 9px; height: 9px; border-radius: 50%; }
+  .chead .count { font-size: 12px; color: var(--muted); font-weight: 600; background: #fff; border-radius: 999px; padding: 0 7px; line-height: 18px; }
+  .chead .btn-icon { margin-left: auto; width: 26px; height: 26px; }
+  .chead .btn-icon:hover { background: #fff; }
+  .chead .totals { margin-top: 6px; display: grid; gap: 1px; font-size: 12px; color: var(--muted); }
+  .chead .totals .num { color: var(--mid); font-weight: 600; font-size: 13.5px; }
+  .cards { overflow-y: auto; display: grid; gap: 8px; align-content: start; padding: 2px 2px 4px; flex: 1; scrollbar-width: thin; }
+
+  .card { background: #fff; border-radius: 10px; padding: 11px 12px; box-shadow: 0 1px 2px rgba(7, 59, 76, .06); cursor: grab; }
+  .card:hover { box-shadow: var(--shadow); }
+  .card .n { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+  .card .o { font-size: 12.5px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .card .vrow { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; }
+  .card .v { font-family: var(--mono); font-weight: 600; font-size: 14px; letter-spacing: -.02em; }
+  .card .p { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); gap: 6px; }
+  .card .d { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .card .tags { margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main">
+    <header class="head">
+      <div>
+        <h1>Pipeline</h1>
+        <p class="sub">Drag a card to change its stage or its place</p>
+      </div>
+      <div class="summary" id="summary"></div>
+      <button class="btn btn-primary" id="new"></button>
+    </header>
+    <section class="board" id="board" aria-label="Deals by stage"></section>
+  </main>
+</div>
+<script src="shared/mockup.js"></script>
+<script src="shared/a.js"></script>
+<script>
+  const { money, icon } = M;
+  A.sidebar('pipeline');
+  document.getElementById('new').innerHTML = icon('plus', 16) + 'New deal';
+  document.getElementById('summary').innerHTML = `
+    <div><span class="l">Open pipeline</span><span class="v">${money(M.board.value)}<small>USD</small></span></div>
+    <div><span class="l">Expected revenue</span><span class="v">${money(M.board.exp)}<small>USD</small></span></div>
+    <div><span class="l">Open deals</span><span class="v">${M.board.count}</span></div>`;
+
+  const card = (d) => `
+    <article class="card" tabindex="0" aria-label="${d.n}">
+      <div class="n">${d.n}</div>
+      <div class="o">${d.org}</div>
+      ${d.late ? `<div class="tags"><span class="pill late">${icon('alert', 12)}Late</span></div>` : ''}
+      <div class="vrow"><span class="v">${money(d.v)}</span><span class="p">${d.p}%</span></div>
+      <div class="foot">
+        <span class="d ${d.late ? 'late-text' : ''}">${icon('calendar', 13)}${M.date(d.d)}</span>
+        <span class="avatar" title="${d.c}">${M.initials(d.c)}</span>
+      </div>
+    </article>`;
+
+  document.getElementById('board').innerHTML = M.columns.map((c) => `
+    <div class="col">
+      <div class="chead">
+        <div class="row"><span class="dot" style="background:${c.fill}"></span><span class="name">${c.label}</span>
+          <span class="count">${c.count}</span>
+          <button class="btn-icon" aria-label="Add deal in ${c.label}">${icon('plus', 16)}</button></div>
+        <div class="totals"><span class="num">${money(c.value)}</span><span>Expected <span class="num" style="font-size:12px">${money(c.exp)}</span></span></div>
+      </div>
+      <div class="cards">${c.deals.map(card).join('')}</div>
+    </div>`).join('');
+</script>
+</body>
+</html>

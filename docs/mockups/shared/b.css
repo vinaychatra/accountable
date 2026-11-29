@@ -1,0 +1,19 @@
+/* Mockup B: white top bar, editorial, full-width board. */
+.topbar {
+  background: #fff; height: 64px; display: flex; align-items: center; gap: 36px; padding: 0 32px;
+  box-shadow: 0 1px 3px rgba(7, 59, 76, .06); position: relative; z-index: 2;
+}
+.topbar nav { display: flex; gap: 4px; }
+.topbar nav a {
+  display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  color: var(--muted); font-weight: 500; font-size: 14.5px;
+}
+.topbar nav a:hover { background: var(--page); color: var(--mid); text-decoration: none; }
+.topbar nav a.on { background: var(--sea); color: var(--mid); font-weight: 600; }
+.topbar .btn { margin-left: auto; }
+
+.page { max-width: 1440px; margin: 0 auto; padding: 28px 32px 40px; }
+.panel { background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 22px 24px; min-width: 0; }
+.ptitle { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.ptitle h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.ptitle p { font-size: 13px; color: var(--muted); }

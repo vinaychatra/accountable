@@ -6,7 +6,7 @@ How to read it:
 
 - Where the intent is explicit, this spec follows it.
 - Where the intent was silent or unclear, the concerns below and the "Decisions to check" table record what was decided.
-- The layout of the dashboard and the pipeline is left open on purpose, within the rules here, for the three mockups to explore. The chosen mockup is recorded at the end.
+- The dashboard follows mockup B and the pipeline follows mockup C, both under B's top bar. "Chosen mockup" at the end says which files and why.
 
 ## Concerns, resolved
 
@@ -208,9 +208,12 @@ Searching, sorting and paging happen in the browser. With one user's data, every
 ### Across the app
 
 - Every screen has its own address, such as `/deals/12`, so refresh, back and forward work as expected. The browser tab shows the page, as in "Deals · Accountable".
-- **Navigation:** the five sections, in the intent's order, each with an icon. The current one is marked with a Sea Green fill and Midnight text. The mockups choose between a slim left sidebar and a top bar. The pipeline's six columns have to fit comfortably at 1440 px wide, and the menu has to leave room for the sections the Business OS adds later.
+- **Navigation:** a white top bar on every page, as in mockup B. The wordmark is on the left, then the five sections as text tabs in the intent's order, then "New deal" on the right.
+  - The current section is a Sea Green pill with Midnight text.
+  - The bar is set off from the page by a soft shadow, with no line under it.
+  - When the Business OS adds sections, they become more tabs, grouped into menus once they no longer fit.
 - **Wordmark:** there's no logo yet. "Accountable" in Instrument Sans semibold, with a small Sea Green mark beside it, is enough.
-- **Page header:** the page title, and on the right that page's main action, such as "New deal".
+- **Page header:** the page title, and on the right that page's own main action, such as "New contact". The top bar's "New deal" serves the Deals and Pipeline pages.
 - **Content** sits in white rounded panels on the light page background. Panels have no outline.
 - **Screen sizes:** designed for 1280 to 1920 px wide, and at its best at 1440 × 900. Narrower than 1280 px, the content scrolls sideways instead of squashing.
 - **After any change,** every screen showing that data updates without a refresh, the dashboard included.
@@ -221,18 +224,34 @@ How sales are going at a glance. Required content:
 
 1. **Headline figures:** Open pipeline (value, and the number of open deals), Expected revenue (from open deals), Revenue won this month and Deals won this month. Figures are large, in JetBrains Mono.
 2. **Line chart:** revenue won by month, for the last 6 months.
-3. **Bar chart:** deals won by month, for the last 6 months, with deals lost beside them.
-4. **Funnel:** the five funnel steps, New to Won, each in its stage color, with value, count and the share carried on from the step before. This is the visual of the pipeline.
+3. **Bar chart:** "Deals closed" by month, for the last 6 months. Won is in Midnight on the baseline, with lost stacked on top in slate and a 2 px gap between them.
+4. **Funnel:** drawn as a tapered funnel of the five steps, New to Won, each band in its stage color and narrowing to the next step's value. Beside each band are the stage name, value, deal count and the share carried on from the step before. This is the visual of the pipeline.
 5. **Follow-ups:** overdue first, oldest first, each marked "Overdue" in Raspberry with how late it is ("3 days overdue"). Then upcoming ones, soonest first, with "Today", "Tomorrow" or the date. Each shows a tick box to mark it done, the description, and the contact or deal as a link. A ticked follow-up leaves the list.
 6. **Recent activity:** the 10 latest timeline entries of any kind, stage changes included, with type icon, description, the contact or deal as a link, and how long ago ("2 hours ago", "Mar 3").
 
-The headline figures and at least one chart are visible without scrolling at 1440 × 900. The arrangement, chart styling and any extra touches, such as a comparison with last month, are for the mockups to decide.
+The layout follows mockup B:
+
+- **A hero panel across the top.**
+  - On the left: today's date, the current month in Instrument Serif ("November so far"), and Revenue won this month as one large figure (60 px JetBrains Mono, with "USD won" beside it). Under it, a sentence compares it with last month, followed by three smaller figures: Open pipeline, Expected revenue and Deals won this month.
+  - On the right: the revenue line chart, with a faint area under the line and the latest value labelled at its end.
+- **A row of three panels:** the funnel, deals closed and follow-ups. The funnel and the chart fill the row's height.
+- **Recent activity across the full width,** in two columns. Stage changes read "Moved from" followed by the two stage pills.
+
+The hero panel, with its figures and the revenue chart, is visible without scrolling at 1440 × 900.
 
 ### Pipeline (`/pipeline`)
 
 - **Board summary:** Open pipeline, Expected revenue and the number of open deals, for open deals only.
-- **Six columns, New to Lost.** Each column header has its stage color dot, name, deal count, total value and expected revenue, and a "+" labelled "Add deal in Proposal" (or the column's stage).
-- **Cards** show the deal name, organization, value, probability, close date and main contact. A late card shows a Raspberry "Late" tag and its close date in Raspberry text. A card has no colored stripe down one edge (the brand says no).
+- **Six columns, New to Lost,** laid out as in mockup C. The four open stages are wider than Won and Lost, in a ratio of 1.3 to 1.
+- **Column headers:** each column starts with a header bar in its stage's tint. The bar holds the stage dot, the name in the stage's text shade, the deal count, and a "+" labelled "Add deal in Proposal" (or the column's stage). Under the bar are the total value and, below it, "Expected" with the expected revenue.
+- **Cards in open stages** show, from top to bottom:
+  - the value (17 px JetBrains Mono), with the main contact's initials beside it;
+  - the deal name and organization;
+  - a probability meter, a thin bar in the stage color with the percentage beside it;
+  - the close date.
+
+  A late card is tinted pale Raspberry (`#FFF6F8`), with a "Late" tag and its close date in Raspberry text. A card has no colored stripe down one edge (the brand says no).
+- **Won and Lost** are each one white panel of compact rows. A row shows the deal name, organization, "Won Nov 17" or "Lost Sep 30", and the value. Rows drag in and out like cards, and the panel takes a drop anywhere in it.
 - **Dragging:** a card can be dropped anywhere in any column: between two cards, at the top, below the last card, or in an empty column. A shadow placeholder shows where it will land, and it stays exactly there.
   - The totals change the moment the card lands. If saving fails, the card goes back to where it was, with a short message saying so.
   - Keyboard dragging works too (focus a card, space to lift, arrows to move, space to drop).
@@ -359,7 +378,7 @@ Every text shade measures at least 4.9:1 on both white and the page background.
 ### Surfaces and parts
 
 - **Page and panels:** the page is `#F0F4F5`, and panels and cards are white with no outline and a soft Midnight-tinted shadow.
-- **Corners:** panels 12 px, cards 10 px, buttons and inputs 8 px, pills fully rounded.
+- **Corners,** as in the chosen mockups: panels 18 px (the dashboard's hero panel 22 px), cards and stage header bars 12 px, buttons and inputs 8 px, pills and navigation tabs fully rounded.
 - **Lines the brand doesn't allow:** no colored edge down one side of a panel or card, and no line across the top of the page.
 - **Spacing:** an 8 px grid, with 32 px around the page content.
 - **Buttons:**
@@ -470,4 +489,11 @@ These choices cost nothing now and keep later intents simple:
 
 ## Chosen mockup
 
-To be recorded here after the three mockups of the dashboard and pipeline are compared: which one, and why.
+Chosen on 2026-11-29 from the three mockups in `docs/mockups/`:
+
+- **Dashboard: mockup B,** `b-dashboard.html` and its screenshot. The reasons: the hero figure, with this month's revenue as one large number beside the revenue line, and the funnel drawn as a funnel.
+- **Pipeline: mockup C's board,** `c-pipeline.html`, under B's top bar instead of C's icon rail. `chosen-pipeline.html` shows the two together and is the reference for the build. The reason: the tinted header bar for each stage, with the totals underneath. The rest of C's board comes with it: wider open columns, cards led by their value with a probability meter, tinted late cards, and Won and Lost as compact lists.
+- **Navigation: B's top bar** on every page. It matches the dashboard and gives the board about 100 px more width than C's rail.
+- **Not taken:** mockup A, C's dashboard and C's icon rail.
+
+Where the spec and a mockup differ, the spec wins. Details the spec doesn't cover, such as spacing, come from the chosen mockup.

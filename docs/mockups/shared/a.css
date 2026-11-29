@@ -1,0 +1,22 @@
+/* Mockup A: Midnight sidebar, calm and structured. */
+.app { display: grid; grid-template-columns: 224px 1fr; min-height: 100vh; }
+.side { background: var(--mid); color: var(--mist); padding: 22px 14px; display: flex; flex-direction: column; }
+.side .wordmark { color: #fff; padding: 0 10px 26px; }
+.side nav { display: grid; gap: 4px; }
+.side nav a {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px;
+  color: var(--mist); font-weight: 500; font-size: 14.5px;
+}
+.side nav a:hover { background: rgba(205, 216, 219, .08); text-decoration: none; }
+.side nav a.on { background: var(--sea); color: var(--mid); font-weight: 600; }
+.side .foot { margin-top: auto; padding: 0 12px; font-size: 12px; color: #9FB2B8; }
+
+.main { padding: 28px 32px 40px; min-width: 0; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 20px; }
+.head h1 { font-size: 28px; font-weight: 600; letter-spacing: -.02em; line-height: 1.15; }
+.head .sub { color: var(--muted); margin-top: 4px; }
+
+.panel { background: var(--panel); border-radius: 14px; box-shadow: var(--shadow); padding: 20px 22px; min-width: 0; }
+.ptitle { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.ptitle h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
+.ptitle p { font-size: 13px; color: var(--muted); margin-top: 2px; }
