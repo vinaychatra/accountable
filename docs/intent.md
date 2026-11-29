@@ -31,7 +31,7 @@ Only names are required. Every link between records is optional, so a contact ca
 
 ### Sample data
 
-Accountable comes with a small set of realistic sample data (about 6 organizations, 15 contacts, 12 deals and 30 activities), so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
+Accountable comes with a small set of realistic sample data (about 6 organizations, 15 contacts, 20 deals and 30 activities), so every screen looks alive the first time it starts: organizations across several industries, contacts at every status, deals at every stage (including deals won and lost over the past months, deals expected to close in the months ahead and a few running late), and activities with some follow-ups due soon and some overdue.
 
 ### Look and feel
 
@@ -52,7 +52,7 @@ The look follows Accountable's brand guidelines, which take priority over any ge
 
 ## Success criteria
 
-1. Someone non-technical can start Accountable with the one documented command, open it in a browser and land on the dashboard, with sample data on every screen.
+1. After a one-time setup of Node.js and uv, someone non-technical can start Accountable with the one documented command, open it in a browser and land on the dashboard, with sample data on every screen.
 2. Organizations, contacts (leads, qualified contacts and customers) and deals can each be added, found by searching, sorted, edited and deleted from their tables, and every change is still there after a refresh and after a restart. Deleting asks first, and linked records are kept and unlinked as described above. The reset command brings back the sample data.
 3. Contacts can be filtered by status, and each record's page shows the records it's linked to.
 4. Dragging a deal to another column on the pipeline changes its stage and its probability of close, and the deals list shows both. A card dropped anywhere in a column, including higher or lower in its own column, stays there after a refresh. The board's and the columns' totals and expected revenue change as soon as the card moves. A deal added in a column starts at that stage, and late deals stand out.
