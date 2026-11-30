@@ -1,10 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { errorProps, Field, FormSheet, showSaveError } from '@/components/FormSheet'
-import { Input, Textarea } from '@/components/ui/input'
+import { errorProps, Field, FormSheet, showSaveError, useFillOnOpen } from '@/components/FormSheet'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { type Organization, type OrganizationInput, useOrganizations, useSaveOrganization } from './api'
 
 const schema = z.object({
@@ -28,16 +28,14 @@ export function OrganizationForm({ open, onOpenChange, organization }: Props) {
   const { register, handleSubmit, reset, setError, formState } = form
   const errors = formState.errors
 
-  useEffect(() => {
-    if (open) {
-      reset({
-        name: organization?.name ?? '',
-        website: organization?.website ?? '',
-        industry: organization?.industry ?? '',
-        notes: organization?.notes ?? '',
-      })
-    }
-  }, [open, organization, reset])
+  useFillOnOpen(open, () =>
+    reset({
+      name: organization?.name ?? '',
+      website: organization?.website ?? '',
+      industry: organization?.industry ?? '',
+      notes: organization?.notes ?? '',
+    }),
+  )
 
   const submit = handleSubmit(async (input) => {
     try {

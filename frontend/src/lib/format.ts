@@ -102,7 +102,12 @@ export function monthLabel(month: string, style: 'short' | 'long' = 'short'): st
   return format(day, style === 'short' ? 'MMM' : 'MMM yyyy')
 }
 
-/** A website as a link: adds https:// when there's no scheme. */
-export function websiteHref(website: string): string {
-  return /^[a-z][a-z0-9+.-]*:\/\//i.test(website) ? website : `https://${website}`
+/**
+ * A website as a link: adds https:// when there's no scheme. Only http and https become links,
+ * so a value such as `javascript://...` can never run script: it gives null, and shows as text.
+ */
+export function websiteHref(website: string): string | null {
+  if (/^https?:\/\//i.test(website)) return website
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(website)) return null
+  return `https://${website}`
 }

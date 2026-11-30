@@ -7,7 +7,8 @@ import { DeleteDialog, type DeleteTarget } from '@/components/DeleteDialog'
 import { PageHeader } from '@/components/PageHeader'
 import { TableSkeleton } from '@/components/Skeletons'
 import { Button } from '@/components/ui/button'
-import { money, plural, websiteHref } from '@/lib/format'
+import { money, plural } from '@/lib/format'
+import { WebsiteLink } from './WebsiteLink'
 import { type Organization, type OrganizationRow, useDeleteOrganization, useOrganizations } from './api'
 import { OrganizationForm } from './OrganizationForm'
 
@@ -28,12 +29,7 @@ const columns: Column<OrganizationRow>[] = [
   {
     id: 'website',
     header: 'Website',
-    cell: (o) =>
-      o.website && (
-        <a href={websiteHref(o.website)} target="_blank" rel="noreferrer" onClick={stop}>
-          {o.website}
-        </a>
-      ),
+    cell: (o) => o.website && <WebsiteLink website={o.website} onClick={stop} />,
     sortValue: (o) => o.website ?? undefined,
   },
   { id: 'contacts', header: 'Contacts', numeric: true, cell: (o) => o.contact_count, sortValue: (o) => o.contact_count },

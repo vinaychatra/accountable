@@ -90,6 +90,12 @@ def test_a_probability_edited_without_a_stage_change_is_kept(client):
     assert client.get(f"/api/deals/{deal['id']}").json()["timeline"] == []
 
 
+def test_an_update_without_a_probability_keeps_the_one_set_by_hand(client):
+    deal = new_deal(client, stage="qualified", probability=40)
+    updated = client.put(f"/api/deals/{deal['id']}", json={"name": "Renamed", "stage": "qualified"})
+    assert updated.json()["probability"] == 40
+
+
 def test_a_stage_change_through_an_update_follows_the_rules(client):
     top = new_deal(client, "Already in Negotiation", stage="negotiation")
     deal = new_deal(client, stage="proposal", value=20000)

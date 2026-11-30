@@ -5,7 +5,8 @@ import { toast } from 'sonner'
 import { z } from 'zod'
 import { errorProps, Field, FormSheet, showSaveError } from '@/components/FormSheet'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Input, Textarea } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { nowInput } from '@/lib/format'
 import { ACTIVITY_TYPES } from '@/lib/stages'
@@ -32,6 +33,8 @@ export function ActivityForm({ entry, onOpenChange }: { entry: TimelineEntry | n
   const form = useForm<Values>({ resolver: zodResolver(activitySchema), mode: 'onTouched' })
   const { register, handleSubmit, reset, setError, control, formState } = form
   const errors = formState.errors
+  // Read here so the form tracks which fields changed: an unchanged time is sent back with its seconds.
+  void formState.dirtyFields
 
   useEffect(() => {
     if (entry && entry.type !== 'stage_change') {
@@ -47,7 +50,9 @@ export function ActivityForm({ entry, onOpenChange }: { entry: TimelineEntry | n
 
   const submit = handleSubmit(async (values) => {
     if (!entry) return
-    const input: ActivityInput = { ...values, follow_up_date: values.follow_up_date || null }
+    // The field shows minutes only. Unchanged, the time keeps its seconds, so the entry keeps its place in the timeline.
+    const occurred_at = form.formState.dirtyFields.occurred_at ? values.occurred_at : entry.occurred_at
+    const input: ActivityInput = { ...values, occurred_at, follow_up_date: values.follow_up_date || null }
     try {
       await save.mutateAsync({ id: entry.id, input })
       toast.success('Activity saved')

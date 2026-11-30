@@ -11,7 +11,8 @@ import { money } from '@/lib/format'
 import { STAGES } from '@/lib/stages'
 import { cn } from '@/lib/utils'
 import type { BoardColumn } from './board'
-import { ClosedRow, DealCard } from './DealCard'
+import { ClosedRow } from './ClosedRow'
+import { DealCard } from './DealCard'
 
 type Props = {
   column: BoardColumn

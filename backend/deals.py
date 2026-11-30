@@ -274,7 +274,9 @@ def update_deal(deal_id: int, body: DealIn, db: DB) -> dict:
         else:
             if not is_open(deal.stage) and body.close_date is None:
                 raise FieldErrors({"close_date": "A won or lost deal needs a close date."})
-            values = stage_values(deal.stage, now.date(), body.probability, body.close_date)
+            # A probability set by hand is kept until the stage changes, even when none is sent.
+            probability = deal.probability if body.probability is None else body.probability
+            values = stage_values(deal.stage, now.date(), probability, body.close_date)
             conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
         return _get(conn, deal_id)
 

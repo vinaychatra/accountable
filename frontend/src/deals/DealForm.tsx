@@ -1,10 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { NumericFormat } from 'react-number-format'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { errorProps, Field, FormSheet, showSaveError } from '@/components/FormSheet'
+import { errorProps, Field, FormSheet, showSaveError, useFillOnOpen } from '@/components/FormSheet'
 import { Input, Select } from '@/components/ui/input'
 import { ContactPicker } from '@/contacts/ContactPicker'
 import { todayIso } from '@/lib/format'
@@ -57,8 +56,7 @@ function DealFormFields({ open, onOpenChange, deal, initial, meta }: Props & { m
   const stage = watch('stage') ?? 'new'
   const organizationId = watch('organization_id') ?? null
 
-  useEffect(() => {
-    if (!open) return
+  useFillOnOpen(open, () => {
     const startStage = deal?.stage ?? initial?.stage ?? 'new'
     reset({
       name: deal?.name ?? '',
@@ -69,7 +67,7 @@ function DealFormFields({ open, onOpenChange, deal, initial, meta }: Props & { m
       probability: deal?.probability ?? stageRule(meta, startStage).probability,
       close_date: deal?.close_date ?? (isClosed(startStage) ? todayIso() : ''),
     })
-  }, [open, deal, initial, meta, reset])
+  })
 
   // Choosing a stage fills in its usual probability. Won and Lost also set the close date to today,
   // as dragging a card there does. Both can still be changed before saving.

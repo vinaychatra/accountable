@@ -1,5 +1,5 @@
 import { defineConfig } from '@playwright/test'
-import { API_PORT, WEB_PORT } from './paths'
+import { API_PORT, TEST_DB, WEB_PORT } from './paths'
 
 export default defineConfig({
   testDir: '.',
@@ -19,6 +19,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node start-backend.mjs',
+      env: { ACCOUNTABLE_TEST_DB: TEST_DB },
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,

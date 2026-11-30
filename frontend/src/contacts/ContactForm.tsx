@@ -1,9 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
-import { errorProps, Field, FormSheet, showSaveError } from '@/components/FormSheet'
+import { errorProps, Field, FormSheet, showSaveError, useFillOnOpen } from '@/components/FormSheet'
 import { Input } from '@/components/ui/input'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { STATUS_ORDER, STATUSES, type Status } from '@/lib/stages'
@@ -36,18 +35,16 @@ export function ContactForm({ open, onOpenChange, contact, initial }: Props) {
   const { register, handleSubmit, reset, setError, control, formState } = form
   const errors = formState.errors
 
-  useEffect(() => {
-    if (open) {
-      reset({
-        name: contact?.name ?? '',
-        email: contact?.email ?? '',
-        phone: contact?.phone ?? '',
-        job_title: contact?.job_title ?? '',
-        organization_id: contact ? (contact.organization?.id ?? null) : (initial?.organizationId ?? null),
-        status: contact?.status ?? initial?.status ?? 'lead',
-      })
-    }
-  }, [open, contact, initial, reset])
+  useFillOnOpen(open, () =>
+    reset({
+      name: contact?.name ?? '',
+      email: contact?.email ?? '',
+      phone: contact?.phone ?? '',
+      job_title: contact?.job_title ?? '',
+      organization_id: contact ? (contact.organization?.id ?? null) : (initial?.organizationId ?? null),
+      status: contact?.status ?? initial?.status ?? 'lead',
+    }),
+  )
 
   const submit = handleSubmit(async (input) => {
     try {

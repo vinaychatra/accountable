@@ -28,7 +28,8 @@ import { STAGE_ORDER, STAGES, type StageKey, useMeta } from '@/lib/stages'
 import { usePipeline, useMoveDeal } from './api'
 import { type Board, moveCard, neighbours, placeOf } from './board'
 import { Column } from './Column'
-import { ClosedRow, DealCard } from './DealCard'
+import { ClosedRow } from './ClosedRow'
+import { DealCard } from './DealCard'
 
 type Cards = Record<StageKey, Deal[]>
 

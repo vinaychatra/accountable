@@ -1,20 +1,11 @@
 import { X } from 'lucide-react'
 import { toast } from 'sonner'
 import { ApiError } from '@/lib/api'
-import { type FormEvent, type ReactNode, useState } from 'react'
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetTitle,
-} from './ui/dialog'
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from './ui/alert-dialog'
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from './ui/sheet'
 
 type Props = {
   open: boolean
@@ -83,6 +74,21 @@ export function FormSheet({ open, onOpenChange, title, dirty, saving, onSubmit, 
       </AlertDialog>
     </>
   )
+}
+
+/**
+ * Fills a form in when its panel opens, and only then. Pages pass their starting values as new
+ * objects on every render, so filling in on every change would wipe what the user has typed
+ * whenever the page behind the panel redraws.
+ */
+export function useFillOnOpen(open: boolean, fill: () => void) {
+  const latest = useRef(fill)
+  useEffect(() => {
+    latest.current = fill
+  })
+  useEffect(() => {
+    if (open) latest.current()
+  }, [open])
 }
 
 /** A label above a field, "Required" where it is, and the error under it. */

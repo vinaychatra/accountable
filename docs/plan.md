@@ -168,7 +168,7 @@ There's one addition, `react-number-format`, for the value field: "$" in front, 
 | `src/lib/format.ts` | <br>- money (`$12,500`) and short money (`$85K`, `$1.2M`)<br>- percentages<br>- dates (`Mar 12, 2026`), and dates with times (`Mar 12, 2026, 2:30 PM`)<br>- "Today", "Tomorrow", "in 3 days", "3 days overdue" and "2 hours ago"<br>- plurals and initials<br><br>Dates from the API are read with date-fns `parseISO`, never `new Date("2026-11-29")`, which reads a date as UTC. |
 | `src/lib/stages.ts` | each stage's and activity type's fill, tint, text shade and icon. Rules such as probabilities come from `/api/meta`, not from here. |
 | `src/lib/utils.ts` | shadcn's `cn()` |
-| `src/components/ui/` | shadcn parts: button, input, textarea, label, checkbox, toggle group, dialog, alert dialog, sheet, popover, command, tooltip, skeleton and sonner. Restyled to the brand: no outlines on panels, the spec's radii and button styles, and Sea Mist input outlines that turn Cerulean on focus. |
+| `src/components/ui/` | shadcn parts: button, input (with the select), textarea, checkbox, toggle group, alert dialog, sheet, popover, command, tooltip, skeleton and sonner. Labels are plain `<label>` elements in `FormSheet`'s `Field`. Restyled to the brand: no outlines on panels, the spec's radii and button styles, and Sea Mist input outlines that turn Cerulean on focus. |
 | `src/components/TopBar.tsx` | The wordmark, the five tabs (the current one a Sea Green pill), and "New deal", which opens the deal form from any page |
 | `src/components/PageHeader.tsx` | the page title and the page's main action |
 | `src/components/Pills.tsx` | the stage pill, status pill and Late tag |
@@ -393,7 +393,7 @@ Highest first.
 
 ### Spec gaps, settled here
 
-1. **The close date when Won or Lost is chosen in the deal form.** The spec's "Forms" says the form fills in today "if it's empty". The stage rules and "Decisions to check" say moving to Won or Lost sets the close date to today. The plan follows the stage rules: choosing Won or Lost sets the field to today, and it can be changed before saving. The spec's Forms bullet should be brought into line.
+1. **The close date when Won or Lost is chosen in the deal form.** The spec's "Forms" says the form fills in today "if it's empty". The stage rules and "Decisions to check" say moving to Won or Lost sets the close date to today. The plan follows the stage rules: choosing Won or Lost sets the field to today, and it can be changed before saving. The spec's Forms bullet now says the same.
 2. **The probability when the form changes the stage.** The backend saves the probability the form sends. The form resets it to the usual probability when a stage is chosen, so a probability typed after that is kept, as the spec says. Drags always use the usual probability.
 3. **"Adding a deal in a column of another stage."** The plan reads this as: a deal added with a column's "+" starts at that stage, with its usual probability. Creating a deal adds no timeline entry, as "No created entries" says.
 4. **The Deals page header.** The top bar's "New deal" serves the Deals page, so its header has no second "New deal" button. The empty state still has one.

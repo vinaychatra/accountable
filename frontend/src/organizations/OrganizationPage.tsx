@@ -12,9 +12,10 @@ import { Button } from '@/components/ui/button'
 import { DealForm } from '@/deals/DealForm'
 import { CloseDate } from '@/deals/DealsPage'
 import { ApiError } from '@/lib/api'
-import { money, websiteHref } from '@/lib/format'
+import { money } from '@/lib/format'
 import { useDeleteOrganization, useOrganization } from './api'
 import { OrganizationForm } from './OrganizationForm'
+import { WebsiteLink } from './WebsiteLink'
 
 export function OrganizationPage() {
   const id = Number(useParams().id)
@@ -42,11 +43,7 @@ export function OrganizationPage() {
       >
         <Detail label="Industry">{organization.industry}</Detail>
         <Detail label="Website">
-          {organization.website && (
-            <a href={websiteHref(organization.website)} target="_blank" rel="noreferrer">
-              {organization.website}
-            </a>
-          )}
+          {organization.website && <WebsiteLink website={organization.website} />}
         </Detail>
         <Detail label="Notes" wide>
           {organization.notes}

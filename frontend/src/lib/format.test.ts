@@ -79,5 +79,14 @@ describe('websites', () => {
   it('adds https:// only when there is no scheme', () => {
     expect(websiteHref('acme.example')).toBe('https://acme.example')
     expect(websiteHref('http://acme.example')).toBe('http://acme.example')
+    expect(websiteHref('HTTPS://acme.example/about')).toBe('HTTPS://acme.example/about')
+  })
+
+  it('never makes a link that runs script or leaves http and https', () => {
+    expect(websiteHref('javascript://%0aalert(1)')).toBeNull()
+    expect(websiteHref('JavaScript://x')).toBeNull()
+    expect(websiteHref('ftp://files.acme.example')).toBeNull()
+    // With no "//", the value is read as a host name, so it stays an https link.
+    expect(websiteHref('javascript:alert(1)')).toBe('https://javascript:alert(1)')
   })
 })

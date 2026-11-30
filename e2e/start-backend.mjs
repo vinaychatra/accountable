@@ -5,10 +5,13 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const testDb = path.join(root, 'data', 'test', 'e2e.db')
+// The test database comes from paths.ts, through playwright.config.ts. It's deleted below, so
+// this refuses to start without one, or with the user's own.
+const testDb = process.env.ACCOUNTABLE_TEST_DB
+const userDb = path.join(root, 'data', 'accountable.db')
 
-if (path.resolve(testDb) === path.join(root, 'data', 'accountable.db')) {
-  console.error("Refusing to start: the tests must never use the user's database.")
+if (!testDb || path.resolve(testDb) === path.resolve(userDb)) {
+  console.error("Refusing to start: the tests need ACCOUNTABLE_TEST_DB, and it must never be the user's database.")
   process.exit(1)
 }
 

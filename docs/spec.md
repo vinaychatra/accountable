@@ -312,7 +312,7 @@ Adding and editing open a panel that slides in from the right, 480 px wide, over
 - **Deal form:**
   - Choosing a stage fills in its usual probability. A probability typed in the form after that is kept.
   - The probability is locked at 100% for Won and 0% for Lost.
-  - Choosing Won or Lost fills the close date with today if it's empty.
+  - Choosing Won or Lost sets the close date to today, as a drag does. It can be changed before saving.
   - Value accepts digits only, with a "$" in front and thousands separators.
 - **Save and Cancel** sit at the bottom. Save stays disabled while saving.
   - After saving, a short message confirms it ("Deal saved").

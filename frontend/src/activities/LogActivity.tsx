@@ -1,9 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import type { z } from 'zod'
 import { errorProps, Field, showSaveError } from '@/components/FormSheet'
 import { Button } from '@/components/ui/button'
-import { Input, Textarea } from '@/components/ui/input'
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { nowInput } from '@/lib/format'
 import { ACTIVITY_TYPES } from '@/lib/stages'
@@ -14,16 +16,30 @@ type Values = z.infer<typeof activitySchema>
 
 const blank = (): Values => ({ type: 'note', description: '', occurred_at: nowInput(), follow_up_date: '', follow_up_done: false })
 
+// How often the untouched "When it happened" field catches up with the clock.
+const CLOCK_TICK_MS = 15_000
+
 /** The "Log activity" box at the top of a timeline: a note, call or email on this contact or deal. */
 export function LogActivity({ on }: { on: { contact_id: number } | { deal_id: number } }) {
   const log = useLogActivity()
   const form = useForm<Values>({ resolver: zodResolver(activitySchema), defaultValues: blank(), mode: 'onSubmit' })
-  const { register, handleSubmit, reset, setError, control, formState } = form
+  const { register, handleSubmit, reset, resetField, setError, control, formState } = form
   const errors = formState.errors
+  // Read here so the form tracks it: whether the user changed "When it happened".
+  const timeChanged = Boolean(formState.dirtyFields.occurred_at)
+
+  // While the user hasn't changed it, the field keeps showing the current time.
+  useEffect(() => {
+    if (timeChanged) return
+    const timer = setInterval(() => resetField('occurred_at', { defaultValue: nowInput() }), CLOCK_TICK_MS)
+    return () => clearInterval(timer)
+  }, [timeChanged, resetField])
 
   const submit = handleSubmit(async (values) => {
+    // Untouched, the time is left to the backend, which stamps the moment it's saved, to the second.
+    const occurred_at = form.formState.dirtyFields.occurred_at ? values.occurred_at : null
     try {
-      await log.mutateAsync({ ...values, follow_up_date: values.follow_up_date || null, ...on })
+      await log.mutateAsync({ ...values, occurred_at, follow_up_date: values.follow_up_date || null, ...on })
       reset(blank())
     } catch (error) {
       showSaveError(error, (field, message) => setError(field as keyof Values, { message }), 'activity')

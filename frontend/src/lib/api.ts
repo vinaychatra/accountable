@@ -66,9 +66,15 @@ export async function api<T>(path: string, options: { method?: string; body?: un
 export const queryClient: QueryClient = new QueryClient({
   // After any successful change, every query refetches, so no section needs to know
   // which screens show its data. One user's data is small, so this is cheap.
-  // A delete's "what's linked" count is left out: its record may be gone.
+  // A delete's "what's linked" count is left out: its record may be gone. So is the board after
+  // a card move (`meta.answersWithBoard`): the move's answer is the whole board, and a refetch
+  // could land while another move is still saving and put that card back.
   mutationCache: new MutationCache({
-    onSuccess: () => queryClient.invalidateQueries({ predicate: (query) => query.queryKey[0] !== 'delete-impact' }),
+    onSuccess: (_data, _variables, _result, mutation) =>
+      queryClient.invalidateQueries({
+        predicate: (query) =>
+          query.queryKey[0] !== 'delete-impact' && !(mutation.meta?.answersWithBoard && query.queryKey[0] === 'pipeline'),
+      }),
   }),
   defaultOptions: {
     queries: {
