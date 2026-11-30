@@ -1,13 +1,15 @@
 """Organizations: the companies we do business with."""
 
+from typing import Annotated
+
 from fastapi import APIRouter, Response
 from pydantic import BaseModel
-from sqlalchemy import Connection, Row, delete, func, insert, select, update
+from sqlalchemy import Connection, Row, delete, func, select, update
 
 from backend import clock
 from backend import contacts as contacts_section
 from backend import deals as deals_section
-from backend.db import DB, contacts, deals, organizations
+from backend.db import DB, contacts, deals, insert_row, organizations
 from backend.errors import Name, not_found, optional_text
 
 router = APIRouter(prefix="/api/organizations", tags=["organizations"])
@@ -34,35 +36,46 @@ def _get_row(conn: Connection, organization_id: int) -> Row:
 
 class OrganizationIn(BaseModel):
     name: Name
-    website: optional_text(500) = None
-    industry: optional_text(200) = None
-    notes: optional_text(10_000) = None
+    website: Annotated[str | None, optional_text(500)] = None
+    industry: Annotated[str | None, optional_text(200)] = None
+    notes: Annotated[str | None, optional_text(10_000)] = None
+
+
+def _contact_counts(conn: Connection) -> dict[int, int]:
+    return dict(
+        conn.execute(
+            select(contacts.c.organization_id, func.count())
+            .where(contacts.c.organization_id.is_not(None))
+            .group_by(contacts.c.organization_id)
+        ).all()
+    )
+
+
+def _open_deal_totals(conn: Connection) -> dict[int, tuple[int, int]]:
+    """Each organization's open deal count and open value."""
+    return {
+        organization_id: (count, value)
+        for organization_id, count, value in conn.execute(
+            select(deals.c.organization_id, func.count(), func.sum(deals.c.value))
+            .where(deals.c.organization_id.is_not(None), deals.c.stage.in_(deals_section.OPEN_STAGES))
+            .group_by(deals.c.organization_id)
+        )
+    }
 
 
 @router.get("")
 def all_organizations(db: DB) -> list[dict]:
     """Every organization, with its contact count, open deal count and open pipeline value."""
     with db.connect() as conn:
-        contact_counts = dict(
-            conn.execute(
-                select(contacts.c.organization_id, func.count())
-                .where(contacts.c.organization_id.is_not(None))
-                .group_by(contacts.c.organization_id)
-            ).all()
-        )
-        open_deals = {
-            organization_id: (count, value)
-            for organization_id, count, value in conn.execute(
-                select(deals.c.organization_id, func.count(), func.sum(deals.c.value))
-                .where(deals.c.organization_id.is_not(None), deals.c.stage.in_(deals_section.OPEN_STAGES))
-                .group_by(deals.c.organization_id)
-            )
-        }
+        contact_counts = _contact_counts(conn)
+        open_deal_totals = _open_deal_totals(conn)
         result = []
         for row in conn.execute(select(organizations).order_by(*BY_NAME)):
             item = organization_dict(row)
-            count, value = open_deals.get(row.id, (0, 0))
-            item.update(contact_count=contact_counts.get(row.id, 0), open_deal_count=count, open_value=value)
+            open_deal_count, open_value = open_deal_totals.get(row.id, (0, 0))
+            item.update(
+                contact_count=contact_counts.get(row.id, 0), open_deal_count=open_deal_count, open_value=open_value
+            )
             result.append(item)
         return result
 
@@ -71,9 +84,7 @@ def all_organizations(db: DB) -> list[dict]:
 def create_organization(body: OrganizationIn, db: DB) -> dict:
     with db.begin() as conn:
         now = clock.now()
-        new_id = conn.execute(
-            insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now)
-        ).inserted_primary_key[0]
+        new_id = insert_row(conn, organizations, **body.model_dump(), created_at=now, updated_at=now)
         return organization_dict(_get_row(conn, new_id))
 
 

@@ -1,15 +1,9 @@
 import type { Page } from '@playwright/test'
-import { panel, save } from './helpers'
+import { isoDate, panel, save } from './helpers'
 import { expect, test } from './fixtures'
 import { SAMPLE } from './sample'
 
 const followUps = (page: Page) => page.getByRole('region', { name: 'Follow-ups' })
-
-function tomorrow() {
-  const day = new Date()
-  day.setDate(day.getDate() + 1)
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
-}
 
 test('the figures, the funnel and the charts show the sample data', async ({ page }) => {
   await page.goto('/')
@@ -60,7 +54,7 @@ test('a new follow-up shows as upcoming until it is ticked', async ({ page }) =>
   await page.getByRole('link', { name: 'Support plan renewal' }).click()
   const log = page.getByRole('form', { name: 'Log activity' })
   await log.getByLabel('Description').fill('Send the contract draft')
-  await log.getByLabel('Follow-up').fill(tomorrow())
+  await log.getByLabel('Follow-up').fill(isoDate(1))
   await log.getByRole('button', { name: 'Log activity' }).click()
   await expect(page.getByRole('region', { name: 'Timeline' })).toContainText('Send the contract draft')
 
@@ -78,7 +72,7 @@ test('the panel row shrinks when a follow-up is ticked, so the charts never hold
   await page.goto('/')
   const funnelPanel = page.getByRole('region', { name: 'Sales funnel' })
   const height = async () => Math.round((await funnelPanel.boundingBox())!.height)
-  await expect(page.getByTestId('funnel').locator('svg').first()).toBeVisible()
+  await expect(page.getByTestId('funnel')).toContainText(SAMPLE.funnel[0].value)
   await expect(followUps(page).getByRole('listitem')).toHaveCount(SAMPLE.overdue + SAMPLE.upcoming)
   const before = await height()
 

@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { tableRows } from './helpers'
 
 test('an unknown address shows a plain page with a way back', async ({ page }) => {
   await page.goto('/nothing-here')
@@ -18,7 +19,7 @@ test('a deleted record’s address says so, with a link to its table', async ({ 
 test('the banner shows while the server is unreachable and goes when it is back', async ({ page, guard }) => {
   guard.allowConsole(/ERR_FAILED|Failed to load resource/)
   await page.goto('/organizations')
-  await expect(page.locator('tbody tr')).toHaveCount(6)
+  await expect(tableRows(page)).toHaveCount(6)
 
   await page.route('**/api/**', (route) => route.abort())
   await page.getByRole('link', { name: 'Deals', exact: true }).click()
@@ -27,6 +28,7 @@ test('the banner shows while the server is unreachable and goes when it is back'
   await expect(banner).toContainText('Check the window where you ran npm run dev.')
 
   await page.unroute('**/api/**')
+  // Longer than usual: the banner only checks the server again every few seconds.
   await expect(banner).toBeHidden({ timeout: 10_000 })
-  await expect(page.locator('tbody tr')).toHaveCount(20)
+  await expect(tableRows(page)).toHaveCount(20)
 })

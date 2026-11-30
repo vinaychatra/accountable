@@ -2,7 +2,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { type Column, DataTable } from '@/components/DataTable'
+import { type Column, DataTable, stopRowClick } from '@/components/DataTable'
 import { DeleteDialog, type DeleteTarget } from '@/components/DeleteDialog'
 import { PageHeader } from '@/components/PageHeader'
 import { TableSkeleton } from '@/components/Skeletons'
@@ -12,14 +12,12 @@ import { WebsiteLink } from './WebsiteLink'
 import { type Organization, type OrganizationRow, useDeleteOrganization, useOrganizations } from './api'
 import { OrganizationForm } from './OrganizationForm'
 
-const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
-
 const columns: Column<OrganizationRow>[] = [
   {
     id: 'name',
     header: 'Name',
     cell: (o) => (
-      <Link to={`/organizations/${o.id}`} onClick={stop} className="font-semibold text-ink">
+      <Link to={`/organizations/${o.id}`} onClick={stopRowClick} className="font-semibold text-ink">
         {o.name}
       </Link>
     ),
@@ -29,12 +27,30 @@ const columns: Column<OrganizationRow>[] = [
   {
     id: 'website',
     header: 'Website',
-    cell: (o) => o.website && <WebsiteLink website={o.website} onClick={stop} />,
+    cell: (o) => o.website && <WebsiteLink website={o.website} onClick={stopRowClick} />,
     sortValue: (o) => o.website ?? undefined,
   },
-  { id: 'contacts', header: 'Contacts', numeric: true, cell: (o) => o.contact_count, sortValue: (o) => o.contact_count },
-  { id: 'open-deals', header: 'Open deals', numeric: true, cell: (o) => o.open_deal_count, sortValue: (o) => o.open_deal_count },
-  { id: 'open-value', header: 'Open pipeline', numeric: true, cell: (o) => money(o.open_value), sortValue: (o) => o.open_value },
+  {
+    id: 'contacts',
+    header: 'Contacts',
+    numeric: true,
+    cell: (o) => o.contact_count,
+    sortValue: (o) => o.contact_count,
+  },
+  {
+    id: 'open-deals',
+    header: 'Open deals',
+    numeric: true,
+    cell: (o) => o.open_deal_count,
+    sortValue: (o) => o.open_deal_count,
+  },
+  {
+    id: 'open-value',
+    header: 'Open pipeline',
+    numeric: true,
+    cell: (o) => money(o.open_value),
+    sortValue: (o) => o.open_value,
+  },
 ]
 
 const searchText = (o: OrganizationRow) =>
@@ -73,7 +89,11 @@ export function OrganizationsPage() {
       ) : (
         <TableSkeleton />
       )}
-      <OrganizationForm open={form.open} organization={form.organization} onOpenChange={(open) => setForm((f) => ({ ...f, open }))} />
+      <OrganizationForm
+        open={form.open}
+        organization={form.organization}
+        onOpenChange={(open) => setForm((f) => ({ ...f, open }))}
+      />
       <DeleteDialog
         target={deleting}
         onOpenChange={(open) => !open && setDeleting(null)}

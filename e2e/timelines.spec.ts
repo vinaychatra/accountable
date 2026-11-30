@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { confirmDelete, panel, save } from './helpers'
+import { confirmDelete, isoDate, panel, save } from './helpers'
 import { expect, test } from './fixtures'
 
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' })
@@ -10,12 +10,6 @@ async function open(page: Page, table: 'contacts' | 'deals', name: string) {
   await page.goto(`/${table}`)
   await page.getByRole('link', { name, exact: true }).first().click()
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible()
-}
-
-function inDays(days: number) {
-  const day = new Date()
-  day.setDate(day.getDate() + days)
-  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
 }
 
 test('log a note on a contact, and edit and delete it', async ({ page }) => {
@@ -40,7 +34,7 @@ test('a call with a follow-up on a deal shows on its main contact’s timeline t
   await open(page, 'deals', 'Plant floor dashboards')
   await logBox(page).getByRole('radio', { name: 'Call' }).click()
   await logBox(page).getByLabel('Description').fill('Walked Daniel through pricing')
-  await logBox(page).getByLabel('Follow-up').fill(inDays(2))
+  await logBox(page).getByLabel('Follow-up').fill(isoDate(2))
   await logBox(page).getByRole('button', { name: 'Log activity' }).click()
   const call = entries(page).first()
   await expect(call).toContainText('Walked Daniel through pricing')

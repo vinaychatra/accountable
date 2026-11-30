@@ -28,7 +28,10 @@ export function Column({ column, deals, onAdd }: Props) {
 
   return (
     <section className="flex min-h-0 flex-col" aria-label={column.label}>
-      <div className="flex items-center gap-2 rounded-card py-2 pr-2 pl-3" style={{ background: look.tint, color: look.text }}>
+      <div
+        className="flex items-center gap-2 rounded-card py-2 pr-2 pl-3"
+        style={{ background: look.tint, color: look.text }}
+      >
         <span className="size-[9px] rounded-full" style={{ background: look.fill }} aria-hidden />
         <h2 className="font-semibold">{column.label}</h2>
         <span className="num text-[12px] font-semibold opacity-85" aria-label={`${column.count} deals`}>
@@ -72,9 +75,15 @@ export function Column({ column, deals, onAdd }: Props) {
   )
 }
 
+/**
+ * A card that drags and opens its deal. The article is the sortable item that moves; the button
+ * inside it is what takes focus, the pointer and the keyboard.
+ */
 function SortableDeal({ deal, open }: { deal: Deal; open: boolean }) {
   const navigate = useNavigate()
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: deal.id })
+  const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
+    id: deal.id,
+  })
   const look = STAGES[deal.stage]
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -83,19 +92,30 @@ function SortableDeal({ deal, open }: { deal: Deal; open: boolean }) {
   }
 
   return (
-    <article
-      ref={setNodeRef}
-      style={{ transform: CSS.Translate.toString(transform), transition }}
-      {...attributes}
-      {...listeners}
-      onKeyDown={onKeyDown}
-      onClick={() => navigate(`/deals/${deal.id}`)}
-      aria-label={deal.name}
-      className={cn('cursor-grab outline-offset-2 touch-none', open && 'rounded-card', isDragging && 'relative')}
-    >
-      {/* Where the card will land: a tinted slot the card's own size. */}
-      {isDragging && <div className={cn('absolute inset-0', open ? 'rounded-card' : 'rounded-[6px]')} style={{ background: look.tint }} aria-hidden />}
-      <div className={cn(isDragging && 'invisible')}>{open ? <DealCard deal={deal} /> : <ClosedRow deal={deal} />}</div>
+    <article ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
+      <div
+        ref={setActivatorNodeRef}
+        {...attributes}
+        {...listeners}
+        role="button"
+        tabIndex={0}
+        onKeyDown={onKeyDown}
+        onClick={() => navigate(`/deals/${deal.id}`)}
+        aria-label={deal.name}
+        className={cn('cursor-grab outline-offset-2 touch-none', open && 'rounded-card', isDragging && 'relative')}
+      >
+        {/* Where the card will land: a tinted slot the card's own size. */}
+        {isDragging && (
+          <div
+            className={cn('absolute inset-0', open ? 'rounded-card' : 'rounded-[6px]')}
+            style={{ background: look.tint }}
+            aria-hidden
+          />
+        )}
+        <div className={cn(isDragging && 'invisible')}>
+          {open ? <DealCard deal={deal} /> : <ClosedRow deal={deal} />}
+        </div>
+      </div>
     </article>
   )
 }

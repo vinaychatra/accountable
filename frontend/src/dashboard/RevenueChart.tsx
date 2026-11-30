@@ -36,7 +36,8 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
                 const month = active ? (payload?.[0]?.payload as Month | undefined) : undefined
                 return month ? (
                   <ChartTip title={monthLabel(month.month, 'long')}>
-                    <span className="num font-semibold">{money(month.revenue)}</span> won from {plural(month.won, 'deal')}
+                    <span className="num font-semibold">{money(month.revenue)}</span> won from{' '}
+                    {plural(month.won, 'deal')}
                   </ChartTip>
                 ) : null
               }}
@@ -55,7 +56,14 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
                 dataKey="revenue"
                 content={({ x, y, index, value }) =>
                   index === last ? (
-                    <text x={Number(x) + 12} y={Number(y) + 4} className="num" fontSize={13} fontWeight={600} fill="#073B4C">
+                    <text
+                      x={Number(x) + 12}
+                      y={Number(y) + 4}
+                      className="num"
+                      fontSize={13}
+                      fontWeight={600}
+                      fill="#073B4C"
+                    >
                       {money(Number(value))}
                     </text>
                   ) : null

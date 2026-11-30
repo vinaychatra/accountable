@@ -6,7 +6,10 @@ import { cn } from '@/lib/utils'
 export function Pill({ look, dot = true, className }: { look: Look; dot?: boolean; className?: string }) {
   return (
     <span
-      className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 text-[12px] leading-[20px] font-semibold whitespace-nowrap', className)}
+      className={cn(
+        'inline-flex items-center gap-1.5 rounded-full px-2.5 text-[12px] leading-[20px] font-semibold whitespace-nowrap',
+        className,
+      )}
       style={{ background: look.tint, color: look.text }}
     >
       {dot && <span className="size-[7px] rounded-full" style={{ background: look.fill }} aria-hidden />}

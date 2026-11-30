@@ -12,7 +12,10 @@ export function CommandInput({ className, ...props }: ComponentProps<typeof Comm
   return (
     <div className="flex items-center gap-2 border-b border-line px-2.5">
       <Search className="size-4 text-muted" aria-hidden />
-      <CommandPrimitive.Input className={cn('h-9 w-full bg-transparent text-[14px] outline-none placeholder:text-muted/70', className)} {...props} />
+      <CommandPrimitive.Input
+        className={cn('h-9 w-full bg-transparent text-[14px] outline-none placeholder:text-muted/70', className)}
+        {...props}
+      />
     </div>
   )
 }
@@ -28,7 +31,10 @@ export function CommandEmpty(props: ComponentProps<typeof CommandPrimitive.Empty
 export function CommandGroup({ className, ...props }: ComponentProps<typeof CommandPrimitive.Group>) {
   return (
     <CommandPrimitive.Group
-      className={cn('[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[12px] [&_[cmdk-group-heading]]:text-muted', className)}
+      className={cn(
+        '[&_[cmdk-group-heading]]:px-2.5 [&_[cmdk-group-heading]]:pt-2 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-[12px] [&_[cmdk-group-heading]]:text-muted',
+        className,
+      )}
       {...props}
     />
   )
@@ -37,7 +43,10 @@ export function CommandGroup({ className, ...props }: ComponentProps<typeof Comm
 export function CommandItem({ className, ...props }: ComponentProps<typeof CommandPrimitive.Item>) {
   return (
     <CommandPrimitive.Item
-      className={cn('flex cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[14px] outline-none data-[selected=true]:bg-page', className)}
+      className={cn(
+        'flex cursor-pointer items-center gap-2 rounded-[6px] px-2.5 py-1.5 text-[14px] outline-none data-[selected=true]:bg-page',
+        className,
+      )}
       {...props}
     />
   )

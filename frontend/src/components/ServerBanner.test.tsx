@@ -1,6 +1,5 @@
-import { act, screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { queryClient } from '@/lib/api'
 import { jsonResponse, renderWithApp } from '@/test/render'
 import { ServerBanner } from './ServerBanner'
 
@@ -15,10 +14,6 @@ describe('ServerBanner', () => {
     )
 
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(jsonResponse({ ok: true })))
-    await act(() => queryClient.refetchQueries())
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 3100))
-    })
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument(), { timeout: 5000 })
   }, 10_000)
 })

@@ -2,7 +2,15 @@ import type { ReactNode } from 'react'
 import { useTitle } from '@/lib/utils'
 
 /** The page title, and on the right the page's own main action. Also sets the tab's title. */
-export function PageHeader({ title, subtitle, children }: { title: string; subtitle?: ReactNode; children?: ReactNode }) {
+export function PageHeader({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string
+  subtitle?: ReactNode
+  children?: ReactNode
+}) {
   useTitle(title)
   return (
     <header className="mb-6 flex items-end gap-6">

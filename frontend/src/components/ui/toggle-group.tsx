@@ -3,7 +3,9 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 export function ToggleGroup({ className, ...props }: ComponentProps<typeof ToggleGroupPrimitive.Root>) {
-  return <ToggleGroupPrimitive.Root className={cn('inline-flex gap-1 rounded-control bg-page p-1', className)} {...props} />
+  return (
+    <ToggleGroupPrimitive.Root className={cn('inline-flex gap-1 rounded-control bg-page p-1', className)} {...props} />
+  )
 }
 
 export function ToggleGroupItem({ className, ...props }: ComponentProps<typeof ToggleGroupPrimitive.Item>) {

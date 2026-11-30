@@ -1,15 +1,15 @@
 """Contacts: the people we deal with, leads and customers included."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel
-from sqlalchemy import Connection, Row, delete, func, insert, select, update
+from sqlalchemy import Connection, Row, delete, func, select, update
 
 from backend import activities as activities_section
 from backend import clock
 from backend import deals as deals_section
-from backend.db import DB, activities, contacts, deals, organizations
+from backend.db import DB, activities, contacts, deals, exists, insert_row, organizations
 from backend.errors import Email, FieldErrors, Name, missing_link, not_found, optional_text
 
 router = APIRouter(prefix="/api/contacts", tags=["contacts"])
@@ -55,16 +55,14 @@ def _get_row(conn: Connection, contact_id: int) -> Row:
 class ContactIn(BaseModel):
     name: Name
     email: Email = None
-    phone: optional_text(100) = None
-    job_title: optional_text(200) = None
+    phone: Annotated[str | None, optional_text(100)] = None
+    job_title: Annotated[str | None, optional_text(200)] = None
     organization_id: int | None = None
     status: Status = "lead"
 
 
 def _check_links(conn: Connection, body: ContactIn) -> None:
-    if body.organization_id is not None and conn.execute(
-        select(organizations.c.id).where(organizations.c.id == body.organization_id)
-    ).first() is None:
+    if body.organization_id is not None and not exists(conn, organizations, body.organization_id):
         raise FieldErrors({"organization_id": missing_link("organization")})
 
 
@@ -83,9 +81,7 @@ def create_contact(body: ContactIn, db: DB) -> dict:
     with db.begin() as conn:
         _check_links(conn, body)
         now = clock.now()
-        new_id = conn.execute(
-            insert(contacts).values(**body.model_dump(), created_at=now, updated_at=now)
-        ).inserted_primary_key[0]
+        new_id = insert_row(conn, contacts, **body.model_dump(), created_at=now, updated_at=now)
         return contact_dict(_get_row(conn, new_id))
 
 

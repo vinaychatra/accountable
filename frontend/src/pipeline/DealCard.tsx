@@ -38,7 +38,9 @@ export function DealCard({ deal, lifted = false }: { deal: Deal; lifted?: boolea
       {(deal.close_date || deal.is_late) && (
         <div className="mt-2.5 flex items-center justify-between text-[12px] text-muted">
           {deal.close_date && (
-            <span className={cn('inline-flex items-center gap-1.5', deal.is_late && 'font-semibold text-raspberry-text')}>
+            <span
+              className={cn('inline-flex items-center gap-1.5', deal.is_late && 'font-semibold text-raspberry-text')}
+            >
               <Calendar className="size-3.5" aria-hidden />
               {date(deal.close_date)}
             </span>

@@ -17,6 +17,7 @@ type Props = {
 /** A searchable main-contact picker. Each contact's organization tells apart people with the same name. */
 export function ContactPicker({ id, value, onChange, organizationId }: Props) {
   const [open, setOpen] = useState(false)
+  const optionsId = `${id}-options`
   const { data: contacts = [] } = useContacts()
   const selected = contacts.find((contact) => contact.id === value)
   const atOrganization = organizationId === null ? [] : contacts.filter((c) => c.organization?.id === organizationId)
@@ -27,8 +28,12 @@ export function ContactPicker({ id, value, onChange, organizationId }: Props) {
     setOpen(false)
   }
 
-  const item = (contact: Contact) => (
-    <CommandItem key={contact.id} value={`${contact.name} ${contact.organization?.name ?? ''} ${contact.id}`} onSelect={() => choose(contact)}>
+  const contactItem = (contact: Contact) => (
+    <CommandItem
+      key={contact.id}
+      value={`${contact.name} ${contact.organization?.name ?? ''} ${contact.id}`}
+      onSelect={() => choose(contact)}
+    >
       <span className="truncate">{contact.name}</span>
       {contact.organization && <span className="truncate text-[12px] text-muted">{contact.organization.name}</span>}
       {contact.id === value && <Check className="ml-auto size-4 shrink-0" aria-hidden />}
@@ -43,13 +48,14 @@ export function ContactPicker({ id, value, onChange, organizationId }: Props) {
           id={id}
           role="combobox"
           aria-expanded={open}
+          aria-controls={open ? optionsId : undefined}
           className={cn(fieldClass, 'flex h-9 items-center justify-between gap-2 text-left')}
         >
           <span className={cn('truncate', !selected && 'text-muted')}>{selected?.name ?? 'No main contact'}</span>
           <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent>
+      <PopoverContent id={optionsId}>
         <Command>
           <CommandInput placeholder="Search contacts" />
           <CommandList>
@@ -60,11 +66,11 @@ export function ContactPicker({ id, value, onChange, organizationId }: Props) {
             </CommandItem>
             {atOrganization.length > 0 ? (
               <>
-                <CommandGroup heading="At this organization">{atOrganization.map(item)}</CommandGroup>
-                <CommandGroup heading="Other contacts">{others.map(item)}</CommandGroup>
+                <CommandGroup heading="At this organization">{atOrganization.map(contactItem)}</CommandGroup>
+                <CommandGroup heading="Other contacts">{others.map(contactItem)}</CommandGroup>
               </>
             ) : (
-              others.map(item)
+              others.map(contactItem)
             )}
           </CommandList>
         </Command>

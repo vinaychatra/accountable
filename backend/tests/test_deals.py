@@ -21,7 +21,12 @@ TODAY = NOW.date()
 
 def test_usual_probabilities_and_open_stages():
     assert [usual_probability(s) for s in ["new", "qualified", "proposal", "negotiation", "won", "lost"]] == [
-        10, 25, 50, 75, 100, 0,
+        10,
+        25,
+        50,
+        75,
+        100,
+        0,
     ]
     assert [is_open(s) for s in ["new", "negotiation", "won", "lost"]] == [True, True, False, False]
 
@@ -85,7 +90,9 @@ def test_a_won_deal_created_without_a_close_date_gets_today(client):
 
 def test_a_probability_edited_without_a_stage_change_is_kept(client):
     deal = new_deal(client, stage="qualified")
-    updated = client.put(f"/api/deals/{deal['id']}", json={"name": deal["name"], "stage": "qualified", "probability": 40})
+    updated = client.put(
+        f"/api/deals/{deal['id']}", json={"name": deal["name"], "stage": "qualified", "probability": 40}
+    )
     assert updated.json()["probability"] == 40
     assert client.get(f"/api/deals/{deal['id']}").json()["timeline"] == []
 
@@ -122,7 +129,9 @@ def test_moving_to_won_with_a_close_date_keeps_it(client):
 
 def test_won_back_to_open_keeps_the_close_date_and_it_cant_be_cleared_while_won(client):
     deal = new_deal(client, stage="won", close_date="2026-11-02")
-    reopened = client.put(f"/api/deals/{deal['id']}", json={"name": deal["name"], "stage": "negotiation", "close_date": "2026-11-02"}).json()
+    reopened = client.put(
+        f"/api/deals/{deal['id']}", json={"name": deal["name"], "stage": "negotiation", "close_date": "2026-11-02"}
+    ).json()
     assert reopened["close_date"] == "2026-11-02"
     assert reopened["probability"] == 75
     assert reopened["is_late"]
@@ -136,8 +145,15 @@ def test_won_back_to_open_keeps_the_close_date_and_it_cant_be_cleared_while_won(
 def test_the_list_has_expected_revenue_late_flags_and_links(client):
     org = new_org(client)
     contact = new_contact(client, organization_id=org["id"])
-    new_deal(client, "Late", stage="qualified", value=8000, close_date="2026-11-01",
-             organization_id=org["id"], contact_id=contact["id"])
+    new_deal(
+        client,
+        "Late",
+        stage="qualified",
+        value=8000,
+        close_date="2026-11-01",
+        organization_id=org["id"],
+        contact_id=contact["id"],
+    )
     new_deal(client, "On time", stage="qualified", close_date="2026-12-01")
     deals = {deal["name"]: deal for deal in client.get("/api/deals").json()}
     assert deals["Late"]["is_late"] and not deals["On time"]["is_late"]

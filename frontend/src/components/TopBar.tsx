@@ -16,7 +16,10 @@ const SECTIONS = [
 export function TopBar({ onNewDeal }: { onNewDeal: () => void }) {
   return (
     <header className="relative z-10 flex h-16 shrink-0 items-center gap-9 bg-white px-8 shadow-bar">
-      <Link to="/" className="flex items-center gap-2.5 text-[18px] font-semibold tracking-[-0.01em] text-ink hover:no-underline">
+      <Link
+        to="/"
+        className="flex items-center gap-2.5 text-[18px] font-semibold tracking-[-0.01em] text-ink hover:no-underline"
+      >
         <Mark />
         Accountable
       </Link>

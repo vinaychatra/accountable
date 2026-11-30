@@ -1,10 +1,5 @@
-import { confirmDelete, firstColumn, panel, pick, row, save } from './helpers'
+import { confirmDelete, firstColumn, isoDate, panel, pick, row, save, tableRows } from './helpers'
 import { expect, test } from './fixtures'
-
-const todayIso = () => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
 
 test('add a deal from the top bar, with the stage rules', async ({ page }) => {
   await page.goto('/deals')
@@ -46,25 +41,25 @@ test('choosing a contact fills in an empty organization, and Won locks the proba
   await panel(page).getByLabel('Stage').selectOption('Won')
   await expect(panel(page).getByLabel('Probability of close')).toHaveValue('100')
   await expect(panel(page).getByLabel('Probability of close')).toHaveAttribute('readonly')
-  await expect(panel(page).getByLabel('Closed')).toHaveValue(todayIso())
+  await expect(panel(page).getByLabel('Closed')).toHaveValue(isoDate())
 })
 
 test('late deals stand out, and stage and value sort in their own order', async ({ page }) => {
   await page.goto('/deals')
-  const late = page.locator('tbody tr').filter({ hasText: 'Late' })
+  const late = tableRows(page).filter({ hasText: 'Late' })
   await expect(late).toHaveCount(3)
   for (const name of ['Data migration', 'Fleet tracking rollout', 'Maintenance contract']) {
     await expect(row(page, name)).toContainText('Late')
   }
 
   await page.getByRole('button', { name: 'Stage' }).click()
+  await expect.poll(async () => (await firstColumn(page)).slice(0, 2).sort()).toEqual(['Loyalty app pilot', 'Support plan renewal'])
   const byStage = await firstColumn(page)
-  expect(byStage.slice(0, 2).sort()).toEqual(['Loyalty app pilot', 'Support plan renewal'])
   expect(byStage.slice(-3).sort()).toEqual(['Billing automation', 'Cold-chain sensors', 'In-store kiosks'])
 
   await page.getByRole('button', { name: 'Value' }).click()
+  await expect.poll(async () => (await firstColumn(page))[0]).toBe('Support plan renewal')
   const byValue = await firstColumn(page)
-  expect(byValue[0]).toBe('Support plan renewal')
   expect(byValue.at(-1)).toBe('Clinic scheduling suite')
 })
 

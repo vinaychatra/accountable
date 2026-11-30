@@ -44,7 +44,12 @@ export function Timeline({ entries, on }: Props) {
               showDeal={showDeal}
               onEdit={() => setEditing(entry)}
               onDelete={() =>
-                setDeleting({ kind: 'activity', id: entry.id, name: entry.description, activityType: ACTIVITY_TYPES[entry.type].label.toLowerCase() })
+                setDeleting({
+                  kind: 'activity',
+                  id: entry.id,
+                  name: entry.description,
+                  activityType: ACTIVITY_TYPES[entry.type].label.toLowerCase(),
+                })
               }
             />
           ))}
@@ -63,15 +68,30 @@ export function Timeline({ entries, on }: Props) {
   )
 }
 
-function Entry({ entry, showDeal, onEdit, onDelete }: { entry: TimelineEntry; showDeal: boolean; onEdit: () => void; onDelete: () => void }) {
-  const look = ACTIVITY_TYPES[entry.type]
-  const Icon = look.icon
-  const markDone = useMarkDone()
+function Entry({
+  entry,
+  showDeal,
+  onEdit,
+  onDelete,
+}: {
+  entry: TimelineEntry
+  showDeal: boolean
+  onEdit: () => void
+  onDelete: () => void
+}) {
+  const activityType = ACTIVITY_TYPES[entry.type]
+  const Icon = activityType.icon
   const isStageChange = entry.type === 'stage_change'
 
   return (
-    <li className="group relative grid grid-cols-[32px_1fr_auto] gap-3 py-3" aria-label={isStageChange ? entry.description : `${look.label}: ${entry.description}`}>
-      <span className="relative grid size-8 place-items-center rounded-full shadow-[0_0_0_3px_#fff]" style={{ background: look.tint, color: look.text }}>
+    <li
+      className="group relative grid grid-cols-[32px_1fr_auto] gap-3 py-3"
+      aria-label={isStageChange ? entry.description : `${activityType.label}: ${entry.description}`}
+    >
+      <span
+        className="relative grid size-8 place-items-center rounded-full shadow-[0_0_0_3px_#fff]"
+        style={{ background: activityType.tint, color: activityType.text }}
+      >
         <Icon className="size-4" aria-hidden />
       </span>
       <div className="min-w-0 pt-1">
@@ -83,67 +103,93 @@ function Entry({ entry, showDeal, onEdit, onDelete }: { entry: TimelineEntry; sh
           <p className="whitespace-pre-line">{entry.description}</p>
         )}
         <p className="mt-0.5 text-[12.5px] text-muted">
-          {look.label}, {dateTime(entry.occurred_at)}
+          {activityType.label}, {dateTime(entry.occurred_at)}
           {showDeal && entry.on.kind === 'deal' && (
-            <>
-              <span className="ml-3">
-                On deal: <Link to={`/deals/${entry.on.id}`}>{entry.on.name}</Link>
-              </span>
-            </>
+            <span className="ml-3">
+              On deal: <Link to={`/deals/${entry.on.id}`}>{entry.on.name}</Link>
+            </span>
           )}
         </p>
-        {entry.follow_up_date && (
-          <div className="mt-2 flex items-center gap-2.5 text-[13px]">
-            <Checkbox
-              checked={entry.follow_up_done}
-              disabled={markDone.isPending}
-              aria-label={entry.follow_up_done ? `Mark not done: ${entry.description}` : `Mark done: ${entry.description}`}
-              onCheckedChange={(checked) =>
-                markDone.mutate(
-                  { id: entry.id, done: checked === true },
-                  { onError: () => toast.error("Couldn't change the follow-up. Try again.") },
-                )
-              }
-            />
-            <span>Follow-up {dateShort(entry.follow_up_date)}</span>
-            <FollowUpState entry={entry} />
-          </div>
-        )}
+        {entry.follow_up_date && <FollowUp entry={entry} date={entry.follow_up_date} />}
       </div>
-      {!isStageChange && (
-        <div className="flex items-start gap-0.5 pt-0.5">
-          <Tooltip label="Edit">
-            <Button variant="quiet" size="icon" aria-label={`Edit ${look.label.toLowerCase()}: ${entry.description}`} onClick={onEdit}>
-              <Pencil className="size-4" aria-hidden />
-            </Button>
-          </Tooltip>
-          <Tooltip label="Delete">
-            <Button
-              variant="quiet"
-              size="icon"
-              aria-label={`Delete ${look.label.toLowerCase()}: ${entry.description}`}
-              onClick={onDelete}
-              className="hover:text-raspberry-text"
-            >
-              <Trash className="size-4" aria-hidden />
-            </Button>
-          </Tooltip>
-        </div>
-      )}
+      {!isStageChange && <EntryActions entry={entry} onEdit={onEdit} onDelete={onDelete} />}
     </li>
   )
 }
 
-function FollowUpState({ entry }: { entry: TimelineEntry }) {
-  const state = entry.follow_up_state
-  const styles = {
-    overdue: 'bg-raspberry-tint text-raspberry-text',
-    upcoming: 'bg-sea-tint text-sea-text',
-    later: 'bg-page text-muted',
-    done: 'bg-page text-muted',
-  } as const
-  if (!state || !entry.follow_up_date) return null
-  const near = daysAway(entry.follow_up_date)
-  const words = state === 'done' ? 'Done' : state === 'overdue' ? near : state === 'later' ? 'Upcoming' : `Upcoming, ${near.toLowerCase()}`
-  return <span className={cn('rounded-full px-2 text-[12px] leading-[20px] font-semibold', styles[state])}>{words}</span>
+function FollowUp({ entry, date }: { entry: TimelineEntry; date: string }) {
+  const markDone = useMarkDone()
+
+  return (
+    <div className="mt-2 flex items-center gap-2.5 text-[13px]">
+      <Checkbox
+        checked={entry.follow_up_done}
+        disabled={markDone.isPending}
+        aria-label={entry.follow_up_done ? `Mark not done: ${entry.description}` : `Mark done: ${entry.description}`}
+        onCheckedChange={(checked) =>
+          markDone.mutate(
+            { id: entry.id, done: checked === true },
+            { onError: () => toast.error("Couldn't change the follow-up. Try again.") },
+          )
+        }
+      />
+      <span>Follow-up {dateShort(date)}</span>
+      {entry.follow_up_state && <FollowUpState state={entry.follow_up_state} date={date} />}
+    </div>
+  )
+}
+
+function EntryActions({ entry, onEdit, onDelete }: { entry: TimelineEntry; onEdit: () => void; onDelete: () => void }) {
+  const typeName = ACTIVITY_TYPES[entry.type].label.toLowerCase()
+
+  return (
+    <div className="flex items-start gap-0.5 pt-0.5">
+      <Tooltip label="Edit">
+        <Button variant="quiet" size="icon" aria-label={`Edit ${typeName}: ${entry.description}`} onClick={onEdit}>
+          <Pencil className="size-4" aria-hidden />
+        </Button>
+      </Tooltip>
+      <Tooltip label="Delete">
+        <Button
+          variant="quiet"
+          size="icon"
+          aria-label={`Delete ${typeName}: ${entry.description}`}
+          onClick={onDelete}
+          className="hover:text-raspberry-text"
+        >
+          <Trash className="size-4" aria-hidden />
+        </Button>
+      </Tooltip>
+    </div>
+  )
+}
+
+type FollowUpStateName = NonNullable<TimelineEntry['follow_up_state']>
+
+const FOLLOW_UP_STATE_STYLES: Record<FollowUpStateName, string> = {
+  overdue: 'bg-raspberry-tint text-raspberry-text',
+  upcoming: 'bg-sea-tint text-sea-text',
+  later: 'bg-page text-muted',
+  done: 'bg-page text-muted',
+}
+
+function followUpStateLabel(state: FollowUpStateName, date: string) {
+  switch (state) {
+    case 'done':
+      return 'Done'
+    case 'overdue':
+      return daysAway(date)
+    case 'upcoming':
+      return `Upcoming, ${daysAway(date).toLowerCase()}`
+    case 'later':
+      return 'Upcoming'
+  }
+}
+
+function FollowUpState({ state, date }: { state: FollowUpStateName; date: string }) {
+  return (
+    <span className={cn('rounded-full px-2 text-[12px] leading-[20px] font-semibold', FOLLOW_UP_STATE_STYLES[state])}>
+      {followUpStateLabel(state, date)}
+    </span>
+  )
 }

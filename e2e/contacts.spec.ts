@@ -1,4 +1,4 @@
-import { confirmDelete, firstColumn, panel, row, save } from './helpers'
+import { confirmDelete, firstColumn, panel, row, save, tableRows } from './helpers'
 import { expect, test } from './fixtures'
 
 test('the status tabs filter, count, and stay after a refresh', async ({ page }) => {
@@ -11,13 +11,13 @@ test('the status tabs filter, count, and stay after a refresh', async ({ page })
 
   await tab('Leads 6').click()
   await expect(page).toHaveURL(/status=lead/)
-  await expect(page.locator('tbody tr')).toHaveCount(6)
+  await expect(tableRows(page)).toHaveCount(6)
   await page.reload()
   await expect(tab('Leads 6')).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('tbody tr')).toHaveCount(6)
+  await expect(tableRows(page)).toHaveCount(6)
 
   await page.getByRole('searchbox', { name: 'Search contacts' }).fill('larkfield')
-  expect(await firstColumn(page)).toEqual(['Grace Liu', 'Hannah Lindqvist'])
+  await expect.poll(() => firstColumn(page)).toEqual(['Grace Liu', 'Hannah Lindqvist'])
 })
 
 test('a new contact starts with the chosen tab’s status', async ({ page }) => {

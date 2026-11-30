@@ -18,7 +18,10 @@ export function Funnel({ steps }: { steps: Dashboard['funnel'] }) {
   const labelsLeft = bandsWidth + 18
 
   return (
-    <figure className="relative m-0 flex min-h-[260px] flex-1 flex-col" aria-label="Sales funnel: the value that reached each stage">
+    <figure
+      className="relative m-0 flex min-h-[260px] flex-1 flex-col"
+      aria-label="Sales funnel: the value that reached each stage"
+    >
       <div ref={ref} className="absolute inset-0" data-testid="funnel">
         {width > 0 && height > 0 && (
           <FunnelChart width={width} height={height} margin={{ top: 0, right: width - bandsWidth, bottom: 0, left: 0 }}>
@@ -33,7 +36,14 @@ export function Funnel({ steps }: { steps: Dashboard['funnel'] }) {
                 ) : null
               }}
             />
-            <FunnelShape dataKey="value" data={data} isAnimationActive={false} lastShapeType="rectangle" stroke="#fff" strokeWidth={2}>
+            <FunnelShape
+              dataKey="value"
+              data={data}
+              isAnimationActive={false}
+              lastShapeType="rectangle"
+              stroke="#fff"
+              strokeWidth={2}
+            >
               {data.map((step) => (
                 <Cell key={step.stage} fill={step.fill} />
               ))}
@@ -48,7 +58,15 @@ export function Funnel({ steps }: { steps: Dashboard['funnel'] }) {
                       <text x={labelsLeft} y={middle - 5} fontSize={13.5} fontWeight={600} fill="#073B4C">
                         {step.label}
                       </text>
-                      <text x={width} y={middle - 5} textAnchor="end" className="num" fontSize={13.5} fontWeight={600} fill="#073B4C">
+                      <text
+                        x={width}
+                        y={middle - 5}
+                        textAnchor="end"
+                        className="num"
+                        fontSize={13.5}
+                        fontWeight={600}
+                        fill="#073B4C"
+                      >
                         {money(step.value)}
                       </text>
                       <text x={labelsLeft} y={middle + 13} fontSize={12} fill="#4F6D77">

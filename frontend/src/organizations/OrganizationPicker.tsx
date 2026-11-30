@@ -11,6 +11,7 @@ type Props = { id: string; value: number | null; onChange: (id: number | null) =
 /** A searchable organization picker. The industry tells apart organizations with the same name. */
 export function OrganizationPicker({ id, value, onChange, invalid }: Props) {
   const [open, setOpen] = useState(false)
+  const optionsId = `${id}-options`
   const { data: organizations = [] } = useOrganizations()
   const selected = organizations.find((organization) => organization.id === value)
 
@@ -27,6 +28,7 @@ export function OrganizationPicker({ id, value, onChange, invalid }: Props) {
           id={id}
           role="combobox"
           aria-expanded={open}
+          aria-controls={open ? optionsId : undefined}
           aria-invalid={invalid || undefined}
           className={cn(fieldClass, 'flex h-9 items-center justify-between gap-2 text-left')}
         >
@@ -34,7 +36,7 @@ export function OrganizationPicker({ id, value, onChange, invalid }: Props) {
           <ChevronsUpDown className="size-4 shrink-0 text-muted" aria-hidden />
         </button>
       </PopoverTrigger>
-      <PopoverContent>
+      <PopoverContent id={optionsId}>
         <Command>
           <CommandInput placeholder="Search organizations" />
           <CommandList>

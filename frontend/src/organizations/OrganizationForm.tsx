@@ -14,6 +14,14 @@ const schema = z.object({
   notes: z.string().trim().max(10000, 'Keep this to 10,000 characters or fewer.'),
 })
 
+/** The industries already in use, offered as suggestions so the same industry is spelled the same way. */
+function knownIndustries(organizations: Organization[]) {
+  const industries = organizations
+    .map((organization) => organization.industry)
+    .filter((industry): industry is string => Boolean(industry))
+  return [...new Set(industries)].sort()
+}
+
 type Props = {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -23,7 +31,7 @@ type Props = {
 export function OrganizationForm({ open, onOpenChange, organization }: Props) {
   const save = useSaveOrganization()
   const { data: organizations = [] } = useOrganizations()
-  const industries = [...new Set(organizations.map((o) => o.industry).filter(Boolean))].sort() as string[]
+  const industries = knownIndustries(organizations)
   const form = useForm<OrganizationInput>({ resolver: zodResolver(schema), mode: 'onTouched' })
   const { register, handleSubmit, reset, setError, formState } = form
   const errors = formState.errors
@@ -55,12 +63,17 @@ export function OrganizationForm({ open, onOpenChange, organization }: Props) {
       dirty={formState.isDirty}
       saving={save.isPending}
       onSubmit={submit}
+      focusOnOpen="organization-name"
     >
       <Field label="Name" htmlFor="organization-name" required error={errors.name?.message}>
-        <Input {...errorProps('organization-name', errors.name?.message)} {...register('name')} autoFocus />
+        <Input {...errorProps('organization-name', errors.name?.message)} {...register('name')} />
       </Field>
       <Field label="Industry" htmlFor="organization-industry" error={errors.industry?.message}>
-        <Input {...errorProps('organization-industry', errors.industry?.message)} list="industries" {...register('industry')} />
+        <Input
+          {...errorProps('organization-industry', errors.industry?.message)}
+          list="industries"
+          {...register('industry')}
+        />
         <datalist id="industries">
           {industries.map((industry) => (
             <option key={industry} value={industry} />
@@ -68,7 +81,11 @@ export function OrganizationForm({ open, onOpenChange, organization }: Props) {
         </datalist>
       </Field>
       <Field label="Website" htmlFor="organization-website" error={errors.website?.message}>
-        <Input {...errorProps('organization-website', errors.website?.message)} placeholder="acme.example" {...register('website')} />
+        <Input
+          {...errorProps('organization-website', errors.website?.message)}
+          placeholder="acme.example"
+          {...register('website')}
+        />
       </Field>
       <Field label="Notes" htmlFor="organization-notes" error={errors.notes?.message}>
         <Textarea {...errorProps('organization-notes', errors.notes?.message)} rows={5} {...register('notes')} />

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Deal } from '@/deals/api'
 import type { StageKey, StageRule } from '@/lib/stages'
-import { type Board, expectedCents, moveCard, neighbours, toDollars, totals } from './board'
+import { type Board, expectedCents, moveCard, neighbours, placeOf, toDollars, totals } from './board'
 
 const RULES: StageRule[] = [
   { key: 'new', label: 'New', probability: 10, open: true },
@@ -59,14 +59,23 @@ describe('rounding, the same cases as backend/tests/test_deals.py', () => {
 })
 
 describe('moveCard', () => {
-  const start = board([deal(1, 'proposal', 10000, '2026-12-20'), deal(2, 'proposal', 20000), deal(3, 'negotiation', 40000, '2026-11-01')])
+  const start = board([
+    deal(1, 'proposal', 10000, '2026-12-20'),
+    deal(2, 'proposal', 20000),
+    deal(3, 'negotiation', 40000, '2026-11-01'),
+  ])
 
   it('moves a card to another column with its new stage, probability and totals', () => {
     const next = moveCard(start, 1, 'negotiation', 1, RULES, TODAY)
     expect(ids(next, 'proposal')).toEqual([2])
     expect(ids(next, 'negotiation')).toEqual([3, 1])
     const moved = column(next, 'negotiation').deals[1]
-    expect([moved.stage, moved.probability, moved.expected, moved.close_date]).toEqual(['negotiation', 75, 7500, '2026-12-20'])
+    expect([moved.stage, moved.probability, moved.expected, moved.close_date]).toEqual([
+      'negotiation',
+      75,
+      7500,
+      '2026-12-20',
+    ])
     expect(column(next, 'proposal')).toMatchObject({ count: 1, value: 20000, expected: 10000 })
     expect(column(next, 'negotiation')).toMatchObject({ count: 2, value: 50000, expected: 37500 })
     expect(next.board).toEqual({ count: 3, value: 70000, expected: 47500 })
@@ -81,7 +90,11 @@ describe('moveCard', () => {
   it('flags a deal moved back to an open stage with a past close date as late', () => {
     const won = moveCard(start, 3, 'won', 0, RULES, '2026-11-20')
     const reopened = moveCard(won, 3, 'proposal', 0, RULES, TODAY)
-    expect(column(reopened, 'proposal').deals[0]).toMatchObject({ is_late: true, close_date: '2026-11-20', probability: 50 })
+    expect(column(reopened, 'proposal').deals[0]).toMatchObject({
+      is_late: true,
+      close_date: '2026-11-20',
+      probability: 50,
+    })
   })
 
   it('reorders within a column without changing the deal', () => {
@@ -104,5 +117,18 @@ describe('neighbours', () => {
     expect(neighbours(b, 2)).toEqual({ stage: 'new', before_id: 1, after_id: 3 })
     expect(neighbours(b, 3)).toEqual({ stage: 'new', before_id: 2, after_id: null })
     expect(neighbours(b, 4)).toEqual({ stage: 'won', before_id: null, after_id: null })
+  })
+})
+
+describe('a deal that isn’t on the board', () => {
+  const b = board([deal(1, 'new', 1)])
+  it('leaves the board as it is when it’s moved', () => {
+    expect(moveCard(b, 99, 'won', 0, RULES, TODAY)).toBe(b)
+  })
+
+  it('has no place and no neighbours', () => {
+    expect(placeOf(b, 1)).toEqual({ stage: 'new', index: 0 })
+    expect(placeOf(b, 99)).toBeNull()
+    expect(() => neighbours(b, 99)).toThrow("Deal 99 isn't on the board")
   })
 })

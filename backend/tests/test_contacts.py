@@ -3,7 +3,9 @@ from backend.tests.conftest import by_name, log, new_contact, new_deal, new_org
 
 def test_create_read_update_delete(client):
     org = new_org(client)
-    contact = new_contact(client, email="jo@acme.example", phone="+1 555 0100", job_title="Buyer", organization_id=org["id"])
+    contact = new_contact(
+        client, email="jo@acme.example", phone="+1 555 0100", job_title="Buyer", organization_id=org["id"]
+    )
     assert contact["status"] == "lead"
     assert contact["organization"] == {"id": org["id"], "name": "Acme Freight"}
     body = {"name": "Jo Smith-Jones", "status": "customer", "email": "jo@acme.example"}
@@ -16,7 +18,9 @@ def test_create_read_update_delete(client):
 
 
 def test_fields_are_checked(client):
-    response = client.post("/api/contacts", json={"name": "Jo", "email": "not an email", "status": "boss", "organization_id": 5})
+    response = client.post(
+        "/api/contacts", json={"name": "Jo", "email": "not an email", "status": "boss", "organization_id": 5}
+    )
     assert response.json()["fields"] == {"email": "Enter a valid email address.", "status": "Choose a status."}
     missing = client.post("/api/contacts", json={"name": "Jo", "organization_id": 5})
     assert missing.json()["fields"] == {"organization_id": "This organization doesn't exist. It may have been deleted."}

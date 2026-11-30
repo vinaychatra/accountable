@@ -3,7 +3,13 @@ from backend.tests.conftest import by_name, new_contact, new_deal, new_org
 
 def test_create_read_update_delete(client):
     org = new_org(client, website="acme.example", industry="Logistics", notes="Two depots")
-    assert org == {"id": org["id"], "name": "Acme Freight", "website": "acme.example", "industry": "Logistics", "notes": "Two depots"}
+    assert org == {
+        "id": org["id"],
+        "name": "Acme Freight",
+        "website": "acme.example",
+        "industry": "Logistics",
+        "notes": "Two depots",
+    }
     body = {"name": "Acme Freight Ltd", "website": "https://www.acme.example/"}
     updated = client.put(f"/api/organizations/{org['id']}", json=body).json()
     assert updated["name"] == "Acme Freight Ltd"

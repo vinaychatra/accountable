@@ -4,7 +4,13 @@ import { ApiError } from '@/lib/api'
 import { type FormEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from './ui/button'
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from './ui/alert-dialog'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+} from './ui/alert-dialog'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from './ui/sheet'
 
 type Props = {
@@ -15,11 +21,13 @@ type Props = {
   dirty: boolean
   saving: boolean
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  /** The id of the field to focus when the panel opens. Without one, the panel's first control is focused. */
+  focusOnOpen?: string
   children: ReactNode
 }
 
 /** The side panel every form sits in, with Save and Cancel at the bottom. */
-export function FormSheet({ open, onOpenChange, title, dirty, saving, onSubmit, children }: Props) {
+export function FormSheet({ open, onOpenChange, title, dirty, saving, onSubmit, focusOnOpen, children }: Props) {
   const [confirming, setConfirming] = useState(false)
 
   const requestClose = () => {
@@ -28,10 +36,17 @@ export function FormSheet({ open, onOpenChange, title, dirty, saving, onSubmit, 
     else onOpenChange(false)
   }
 
+  const focusField = (event: Event) => {
+    const field = focusOnOpen ? document.getElementById(focusOnOpen) : null
+    if (!field) return
+    event.preventDefault()
+    field.focus()
+  }
+
   return (
     <>
       <Sheet open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
-        <SheetContent>
+        <SheetContent onOpenAutoFocus={focusField}>
           <form onSubmit={onSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
             <div className="flex items-center justify-between px-7 pt-6 pb-4">
               <SheetTitle className="text-[20px] font-semibold tracking-[-0.01em]">{title}</SheetTitle>
@@ -52,27 +67,44 @@ export function FormSheet({ open, onOpenChange, title, dirty, saving, onSubmit, 
           </form>
         </SheetContent>
       </Sheet>
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent>
-          <AlertDialogTitle className="text-[18px] font-semibold">Discard your changes?</AlertDialogTitle>
-          <AlertDialogDescription className="mt-2 text-muted">What you changed in this form won't be saved.</AlertDialogDescription>
-          <div className="mt-6 flex justify-end gap-3">
-            <AlertDialogCancel asChild>
-              <Button variant="secondary">Keep editing</Button>
-            </AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={() => {
-                setConfirming(false)
-                onOpenChange(false)
-              }}
-            >
-              Discard
-            </Button>
-          </div>
-        </AlertDialogContent>
-      </AlertDialog>
+      <DiscardDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        onDiscard={() => {
+          setConfirming(false)
+          onOpenChange(false)
+        }}
+      />
     </>
+  )
+}
+
+function DiscardDialog({
+  open,
+  onOpenChange,
+  onDiscard,
+}: {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  onDiscard: () => void
+}) {
+  return (
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogContent>
+        <AlertDialogTitle className="text-[18px] font-semibold">Discard your changes?</AlertDialogTitle>
+        <AlertDialogDescription className="mt-2 text-muted">
+          What you changed in this form won't be saved.
+        </AlertDialogDescription>
+        <div className="mt-6 flex justify-end gap-3">
+          <AlertDialogCancel asChild>
+            <Button variant="secondary">Keep editing</Button>
+          </AlertDialogCancel>
+          <Button variant="destructive" onClick={onDiscard}>
+            Discard
+          </Button>
+        </div>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }
 

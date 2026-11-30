@@ -1,36 +1,24 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { toast } from 'sonner'
-import { type Column, DataTable } from '@/components/DataTable'
+import { type Column, DataTable, stopRowClick } from '@/components/DataTable'
 import { DeleteDialog, type DeleteTarget } from '@/components/DeleteDialog'
 import { PageHeader } from '@/components/PageHeader'
-import { LateTag, StagePill } from '@/components/Pills'
+import { StagePill } from '@/components/Pills'
 import { TableSkeleton } from '@/components/Skeletons'
 import { date, money, percent, plural } from '@/lib/format'
 import { STAGE_ORDER, STAGES } from '@/lib/stages'
-import { cn } from '@/lib/utils'
 import { type Deal, useDeals, useDeleteDeal } from './api'
+import { CloseDate } from './CloseDate'
 import { DealForm } from './DealForm'
 
-const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
-
-/** The close date, in Raspberry with a Late tag when an open deal is past it. */
-export function CloseDate({ deal }: { deal: Deal }) {
-  if (!deal.close_date) return null
-  return (
-    <span className="inline-flex items-center gap-2 whitespace-nowrap">
-      <span className={cn('num', deal.is_late && 'font-semibold text-raspberry-text')}>{date(deal.close_date)}</span>
-      {deal.is_late && <LateTag />}
-    </span>
-  )
-}
-
+/** A link in a row goes to its own page, so the click mustn't also open the row's deal. */
 const columns: Column<Deal>[] = [
   {
     id: 'name',
     header: 'Name',
     cell: (d) => (
-      <Link to={`/deals/${d.id}`} onClick={stop} className="font-semibold text-ink">
+      <Link to={`/deals/${d.id}`} onClick={stopRowClick} className="font-semibold text-ink">
         {d.name}
       </Link>
     ),
@@ -41,7 +29,7 @@ const columns: Column<Deal>[] = [
     header: 'Organization',
     cell: (d) =>
       d.organization && (
-        <Link to={`/organizations/${d.organization.id}`} onClick={stop}>
+        <Link to={`/organizations/${d.organization.id}`} onClick={stopRowClick}>
           {d.organization.name}
         </Link>
       ),
@@ -52,17 +40,39 @@ const columns: Column<Deal>[] = [
     header: 'Main contact',
     cell: (d) =>
       d.contact && (
-        <Link to={`/contacts/${d.contact.id}`} onClick={stop}>
+        <Link to={`/contacts/${d.contact.id}`} onClick={stopRowClick}>
           {d.contact.name}
         </Link>
       ),
     sortValue: (d) => d.contact?.name,
   },
-  { id: 'stage', header: 'Stage', cell: (d) => <StagePill stage={d.stage} />, sortValue: (d) => STAGE_ORDER.indexOf(d.stage) },
+  {
+    id: 'stage',
+    header: 'Stage',
+    cell: (d) => <StagePill stage={d.stage} />,
+    sortValue: (d) => STAGE_ORDER.indexOf(d.stage),
+  },
   { id: 'value', header: 'Value', numeric: true, cell: (d) => money(d.value), sortValue: (d) => d.value },
-  { id: 'probability', header: 'Probability', numeric: true, cell: (d) => percent(d.probability), sortValue: (d) => d.probability },
-  { id: 'expected', header: 'Expected revenue', numeric: true, cell: (d) => money(d.expected), sortValue: (d) => d.expected },
-  { id: 'close', header: 'Close date', cell: (d) => <CloseDate deal={d} />, sortValue: (d) => d.close_date ?? undefined },
+  {
+    id: 'probability',
+    header: 'Probability',
+    numeric: true,
+    cell: (d) => percent(d.probability),
+    sortValue: (d) => d.probability,
+  },
+  {
+    id: 'expected',
+    header: 'Expected revenue',
+    numeric: true,
+    cell: (d) => money(d.expected),
+    sortValue: (d) => d.expected,
+  },
+  {
+    id: 'close',
+    header: 'Close date',
+    cell: (d) => <CloseDate deal={d} />,
+    sortValue: (d) => d.close_date ?? undefined,
+  },
 ]
 
 const searchText = (d: Deal) =>
@@ -84,11 +94,11 @@ export function DealsPage() {
   const remove = useDeleteDeal()
   const [form, setForm] = useState<{ open: boolean; deal?: Deal }>({ open: false })
   const [deleting, setDeleting] = useState<DeleteTarget | null>(null)
-  const open = data?.filter((d) => d.stage !== 'won' && d.stage !== 'lost').length ?? 0
+  const openCount = data?.filter((d) => d.stage !== 'won' && d.stage !== 'lost').length ?? 0
 
   return (
     <>
-      <PageHeader title="Deals" subtitle={data && `${plural(data.length, 'deal')}, ${open} open`} />
+      <PageHeader title="Deals" subtitle={data && `${plural(data.length, 'deal')}, ${openCount} open`} />
       {data ? (
         <DataTable
           rows={data}

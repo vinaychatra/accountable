@@ -29,22 +29,40 @@ type Props = {
   initial?: { organizationId?: number; status?: Status }
 }
 
+/** The contact being edited as it is, or a new contact with the given starting values. */
+function startingValues(contact: Contact | undefined, initial: Props['initial']): ContactInput {
+  return contact ? currentValues(contact) : newContactValues(initial)
+}
+
+function currentValues(contact: Contact): ContactInput {
+  return {
+    name: contact.name,
+    email: contact.email ?? '',
+    phone: contact.phone ?? '',
+    job_title: contact.job_title ?? '',
+    organization_id: contact.organization?.id ?? null,
+    status: contact.status,
+  }
+}
+
+function newContactValues(initial: Props['initial']): ContactInput {
+  return {
+    name: '',
+    email: '',
+    phone: '',
+    job_title: '',
+    organization_id: initial?.organizationId ?? null,
+    status: initial?.status ?? 'lead',
+  }
+}
+
 export function ContactForm({ open, onOpenChange, contact, initial }: Props) {
   const save = useSaveContact()
   const form = useForm<ContactInput>({ resolver: zodResolver(schema), mode: 'onTouched' })
   const { register, handleSubmit, reset, setError, control, formState } = form
   const errors = formState.errors
 
-  useFillOnOpen(open, () =>
-    reset({
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization_id: contact ? (contact.organization?.id ?? null) : (initial?.organizationId ?? null),
-      status: contact?.status ?? initial?.status ?? 'lead',
-    }),
-  )
+  useFillOnOpen(open, () => reset(startingValues(contact, initial)))
 
   const submit = handleSubmit(async (input) => {
     try {
@@ -64,9 +82,10 @@ export function ContactForm({ open, onOpenChange, contact, initial }: Props) {
       dirty={formState.isDirty}
       saving={save.isPending}
       onSubmit={submit}
+      focusOnOpen="contact-name"
     >
       <Field label="Name" htmlFor="contact-name" required error={errors.name?.message}>
-        <Input {...errorProps('contact-name', errors.name?.message)} {...register('name')} autoFocus />
+        <Input {...errorProps('contact-name', errors.name?.message)} {...register('name')} />
       </Field>
       <div className="pb-5">
         <p id="contact-status-label" className="mb-1.5 text-[13px] font-semibold">
@@ -96,7 +115,12 @@ export function ContactForm({ open, onOpenChange, contact, initial }: Props) {
           control={control}
           name="organization_id"
           render={({ field }) => (
-            <OrganizationPicker id="contact-organization" value={field.value} onChange={field.onChange} invalid={Boolean(errors.organization_id)} />
+            <OrganizationPicker
+              id="contact-organization"
+              value={field.value}
+              onChange={field.onChange}
+              invalid={Boolean(errors.organization_id)}
+            />
           )}
         />
       </Field>

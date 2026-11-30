@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { STAGE_ORDER, type StageKey } from '@/lib/stages'
 import { renderWithApp } from '@/test/render'
@@ -21,7 +22,7 @@ const ROWS: Row[] = [
   { id: 3, name: 'charlie', value: 25, stage: 'proposal', closes: '2026-01-15' },
 ]
 
-function renderTable(rows: Row[] = ROWS, extra: Partial<Parameters<typeof DataTable<Row>>[0]> = {}) {
+function renderTable(rows: Row[] = ROWS) {
   const props = {
     rows,
     columns,
@@ -35,13 +36,19 @@ function renderTable(rows: Row[] = ROWS, extra: Partial<Parameters<typeof DataTa
     nounPlural: 'deals',
     onAdd: vi.fn(),
     addLabel: 'New deal',
-    ...extra,
   }
   renderWithApp(<DataTable {...props} />)
   return props
 }
 
-const names = () => screen.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)
+const manyRows = (count: number): Row[] =>
+  Array.from({ length: count }, (_, i) => ({ id: i + 1, name: `Deal ${i + 1}`, value: i, stage: 'new' as const }))
+
+const names = () =>
+  screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((row) => within(row).getAllByRole('cell')[0].textContent)
 
 describe('compareValues and matchesSearch', () => {
   it('sorts text ignoring case and numbers as numbers', () => {
@@ -84,14 +91,31 @@ describe('DataTable', () => {
 
   it('searches, shows 25 rows a page, and goes back to page 1 on a search', async () => {
     const user = userEvent.setup()
-    const many = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `Deal ${i + 1}`, value: i, stage: 'new' as const }))
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      id: i + 1,
+      name: `Deal ${i + 1}`,
+      value: i,
+      stage: 'new' as const,
+    }))
     renderTable(many)
     expect(names()).toHaveLength(25)
     expect(screen.getByText('1 to 25 of 30 deals')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next page' }))
     expect(names()).toHaveLength(5)
     await user.type(screen.getByRole('searchbox', { name: 'Search deals' }), 'deal 1')
-    expect(names()).toEqual(['Deal 1', 'Deal 10', 'Deal 11', 'Deal 12', 'Deal 13', 'Deal 14', 'Deal 15', 'Deal 16', 'Deal 17', 'Deal 18', 'Deal 19'])
+    expect(names()).toEqual([
+      'Deal 1',
+      'Deal 10',
+      'Deal 11',
+      'Deal 12',
+      'Deal 13',
+      'Deal 14',
+      'Deal 15',
+      'Deal 16',
+      'Deal 17',
+      'Deal 18',
+      'Deal 19',
+    ])
   })
 
   it('opens a row, and labels its Edit and Delete buttons', async () => {
@@ -106,7 +130,7 @@ describe('DataTable', () => {
     expect(props.onOpen).toHaveBeenCalledWith(ROWS[0])
   })
 
-  it('says when there are no records, and when a search finds none', async () => {
+  it('says when there are no records, and offers to add one', async () => {
     const user = userEvent.setup()
     const props = renderTable([])
     expect(screen.getByText('No deals yet')).toBeInTheDocument()
@@ -119,5 +143,66 @@ describe('DataTable', () => {
     renderTable([{ id: 1, name: 'Zeta', value: 1, stage: 'new' }])
     await user.type(screen.getByRole('searchbox'), 'acme')
     expect(screen.getByText("No deals match 'acme'")).toBeInTheDocument()
+  })
+
+  it('goes back a page with Previous', async () => {
+    const user = userEvent.setup()
+    renderTable(manyRows(30))
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(screen.getByText('26 to 30 of 30 deals')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Next page' })).toBeDisabled()
+    await user.click(screen.getByRole('button', { name: 'Previous page' }))
+    expect(screen.getByText('1 to 25 of 30 deals')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled()
+  })
+
+  it('goes back to the last page when a delete empties the page shown', async () => {
+    const user = userEvent.setup()
+    function DeletableTable() {
+      const [rows, setRows] = useState(manyRows(26))
+      return (
+        <DataTable
+          rows={rows}
+          columns={columns}
+          searchText={(r) => r.name}
+          rowKey={(r) => r.id}
+          rowName={(r) => r.name}
+          onOpen={vi.fn()}
+          onEdit={vi.fn()}
+          onDelete={(gone) => setRows((all) => all.filter((r) => r.id !== gone.id))}
+          noun="deal"
+          nounPlural="deals"
+          onAdd={vi.fn()}
+          addLabel="New deal"
+        />
+      )
+    }
+    renderWithApp(<DeletableTable />)
+    await user.click(screen.getByRole('button', { name: 'Next page' }))
+    expect(names()).toEqual(['Deal 26'])
+    await user.click(screen.getByRole('button', { name: 'Delete Deal 26' }))
+    expect(names()).toHaveLength(25)
+    expect(names()[0]).toBe('Deal 1')
+  })
+
+  it('shows a plain heading for a column that cannot be sorted', () => {
+    renderWithApp(
+      <DataTable
+        rows={ROWS}
+        columns={[{ id: 'name', header: 'Name', cell: (r: Row) => r.name }]}
+        searchText={(r) => r.name}
+        rowKey={(r) => r.id}
+        rowName={(r) => r.name}
+        onOpen={vi.fn()}
+        onEdit={vi.fn()}
+        onDelete={vi.fn()}
+        noun="deal"
+        nounPlural="deals"
+        onAdd={vi.fn()}
+        addLabel="New deal"
+      />,
+    )
+    expect(screen.getByRole('columnheader', { name: 'Name' })).not.toHaveAttribute('aria-sort')
+    expect(screen.queryByRole('button', { name: 'Name' })).not.toBeInTheDocument()
   })
 })

@@ -20,14 +20,24 @@ export function totals(deals: Deal[]): Totals {
 
 function withTotals(columns: BoardColumn[]): Board {
   const recounted = columns.map((column) => ({ ...column, ...totals(column.deals) }))
-  return { columns: recounted, board: totals(recounted.filter((column) => column.open).flatMap((column) => column.deals)) }
+  return {
+    columns: recounted,
+    board: totals(recounted.filter((column) => column.open).flatMap((column) => column.deals)),
+  }
 }
 
 /**
  * Moves a card to a stage, at an index in that column's final order. A new stage brings the
  * stage's usual probability, today as the close date for Won and Lost, and a new late flag.
  */
-export function moveCard(board: Board, dealId: number, toStage: StageKey, toIndex: number, rules: StageRule[], today: string): Board {
+export function moveCard(
+  board: Board,
+  dealId: number,
+  toStage: StageKey,
+  toIndex: number,
+  rules: StageRule[],
+  today: string,
+): Board {
   const deal = board.columns.flatMap((column) => column.deals).find((d) => d.id === dealId)
   if (!deal) return board
   let moved = deal
@@ -53,7 +63,10 @@ export function moveCard(board: Board, dealId: number, toStage: StageKey, toInde
 }
 
 /** The column a card is in, and the cards above and below it: what the move endpoint needs. */
-export function neighbours(board: Board, dealId: number): { stage: StageKey; before_id: number | null; after_id: number | null } {
+export function neighbours(
+  board: Board,
+  dealId: number,
+): { stage: StageKey; before_id: number | null; after_id: number | null } {
   for (const column of board.columns) {
     const index = column.deals.findIndex((d) => d.id === dealId)
     if (index >= 0) {

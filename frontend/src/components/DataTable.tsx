@@ -8,16 +8,20 @@ import {
   type ColumnDef,
   type PaginationState,
   type RowData,
+  type SortDirection,
   type SortingState,
 } from '@tanstack/react-table'
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash } from 'lucide-react'
-import { type ReactNode, useEffect, useMemo, useState } from 'react'
+import { type Dispatch, type ReactNode, type SetStateAction, useEffect, useMemo, useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Tooltip } from './ui/tooltip'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
 
 const PAGE_SIZE = 25
+
+/** For links and buttons inside a row: they do their own thing, not open the row's page. */
+export const stopRowClick = (event: { stopPropagation: () => void }) => event.stopPropagation()
 
 const features = tableFeatures({
   rowSortingFeature,
@@ -68,17 +72,121 @@ type Props<T extends RowData> = {
 }
 
 export function DataTable<T extends RowData>(props: Props<T>) {
-  const { rows, columns, searchText, rowKey, rowName, onOpen, onEdit, onDelete, noun, nounPlural, onAdd, addLabel, toolbar } = props
+  const {
+    rows,
+    columns,
+    searchText,
+    rowKey,
+    rowName,
+    onOpen,
+    onEdit,
+    onDelete,
+    noun,
+    nounPlural,
+    onAdd,
+    addLabel,
+    toolbar,
+  } = props
   const [query, setQuery] = useState('')
   const [sorting, setSorting] = useState<SortingState>([])
   const [pagination, setPagination] = useState<PaginationState>({ pageIndex: 0, pageSize: PAGE_SIZE })
 
-  const filtered = useMemo(
+  const matchingRows = useMemo(
     () => (query.trim() ? rows.filter((row) => matchesSearch(searchText(row), query)) : rows),
     [rows, query, searchText],
   )
+  const definitions = useColumnDefinitions(columns)
 
-  const definitions = useMemo<ColumnDef<typeof features, T>[]>(
+  const table = useTable({
+    features,
+    columns: definitions,
+    data: matchingRows,
+    state: { sorting, pagination },
+    onSortingChange: setSorting,
+    onPaginationChange: setPagination,
+    sortDescFirst: false,
+    autoResetPageIndex: false,
+    getRowId: (row: T) => String(rowKey(row)),
+  })
+
+  useKeepPageInRange(matchingRows.length, pagination.pageIndex, setPagination)
+
+  const changeQuery = (value: string) => {
+    setQuery(value)
+    setPagination((p) => ({ ...p, pageIndex: 0 }))
+  }
+
+  return (
+    <section className="panel p-0">
+      <div className="flex items-center gap-4 px-6 pt-5 pb-4">
+        <SearchBox query={query} onChange={changeQuery} nounPlural={nounPlural} />
+        {toolbar}
+      </div>
+
+      {rows.length === 0 ? (
+        <NoRecords nounPlural={nounPlural} onAdd={onAdd} addLabel={addLabel} />
+      ) : matchingRows.length === 0 ? (
+        <p className="px-6 pt-8 pb-12 text-center text-muted">
+          No {nounPlural} match '{query.trim()}'
+        </p>
+      ) : (
+        <table className="w-full border-collapse text-left">
+          <thead>
+            {table.getHeaderGroups().map((group) => (
+              <tr key={group.id} className="border-t border-line">
+                {group.headers.map((header, index) => (
+                  <HeaderCell
+                    key={header.id}
+                    column={columns[index]}
+                    sorted={header.column.getIsSorted()}
+                    canSort={header.column.getCanSort()}
+                    onToggleSort={header.column.getToggleSortingHandler()}
+                  />
+                ))}
+                <th scope="col" className="w-24 pr-6">
+                  <span className="sr-only">Actions</span>
+                </th>
+              </tr>
+            ))}
+          </thead>
+          <tbody>
+            {table.getRowModel().rows.map((row) => (
+              <BodyRow
+                key={row.id}
+                item={row.original}
+                name={rowName(row.original)}
+                columns={columns}
+                onOpen={onOpen}
+                onEdit={onEdit}
+                onDelete={onDelete}
+              />
+            ))}
+          </tbody>
+        </table>
+      )}
+
+      {matchingRows.length > PAGE_SIZE && (
+        <Pager
+          pageIndex={pagination.pageIndex}
+          total={matchingRows.length}
+          nounPlural={nounPlural}
+          hasPrevious={table.getCanPreviousPage()}
+          hasNext={table.getCanNextPage()}
+          onPrevious={() => table.previousPage()}
+          onNext={() => table.nextPage()}
+        />
+      )}
+      {matchingRows.length > 0 && matchingRows.length <= PAGE_SIZE && <div className="h-2" aria-hidden />}
+      <span className="sr-only" aria-live="polite">
+        {query.trim() ? `${matchingRows.length} ${matchingRows.length === 1 ? noun : nounPlural} found` : ''}
+      </span>
+    </section>
+  )
+}
+
+/** Our column specs as TanStack's definitions, so the table can sort by each one's sortValue. */
+function useColumnDefinitions<T extends RowData>(columns: Column<T>[]) {
+  return useMemo<ColumnDef<typeof features, T>[]>(
     () =>
       columns.map((column) => ({
         id: column.id,
@@ -90,156 +198,178 @@ export function DataTable<T extends RowData>(props: Props<T>) {
       })),
     [columns],
   )
+}
 
-  const table = useTable({
-    features,
-    columns: definitions,
-    data: filtered,
-    state: { sorting, pagination },
-    onSortingChange: setSorting,
-    onPaginationChange: setPagination,
-    sortDescFirst: false,
-    autoResetPageIndex: false,
-    getRowId: (row: T) => String(rowKey(row)),
-  })
-
-  // A page that no longer exists after a delete or a search goes back to the last one.
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+/** A page that no longer exists after a delete or a search goes back to the last one. */
+function useKeepPageInRange(
+  rowCount: number,
+  pageIndex: number,
+  setPagination: Dispatch<SetStateAction<PaginationState>>,
+) {
+  const pageCount = Math.max(1, Math.ceil(rowCount / PAGE_SIZE))
   useEffect(() => {
-    if (pagination.pageIndex >= pageCount) setPagination((p) => ({ ...p, pageIndex: pageCount - 1 }))
-  }, [pageCount, pagination.pageIndex])
+    if (pageIndex >= pageCount) setPagination((p) => ({ ...p, pageIndex: pageCount - 1 }))
+  }, [pageCount, pageIndex, setPagination])
+}
 
-  const search = (value: string) => {
-    setQuery(value)
-    setPagination((p) => ({ ...p, pageIndex: 0 }))
-  }
-
-  const pageRows = table.getRowModel().rows
-  const first = pagination.pageIndex * PAGE_SIZE + 1
-  const last = Math.min(first + PAGE_SIZE - 1, filtered.length)
-
+function SearchBox({
+  query,
+  onChange,
+  nounPlural,
+}: {
+  query: string
+  onChange: (value: string) => void
+  nounPlural: string
+}) {
   return (
-    <section className="panel p-0">
-      <div className="flex items-center gap-4 px-6 pt-5 pb-4">
-        <div className="relative w-72">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <Input
-            type="search"
-            value={query}
-            onChange={(event) => search(event.target.value)}
-            placeholder={`Search ${nounPlural}`}
-            aria-label={`Search ${nounPlural}`}
-            className="pl-9"
-          />
-        </div>
-        {toolbar}
-      </div>
+    <div className="relative w-72">
+      <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
+      <Input
+        type="search"
+        value={query}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={`Search ${nounPlural}`}
+        aria-label={`Search ${nounPlural}`}
+        className="pl-9"
+      />
+    </div>
+  )
+}
 
-      {rows.length === 0 ? (
-        <div className="px-6 pt-10 pb-14 text-center">
-          <p className="text-[16px] font-semibold">No {nounPlural} yet</p>
-          <Button className="mt-4" onClick={onAdd}>
-            <Plus className="size-4" aria-hidden />
-            {addLabel}
-          </Button>
-        </div>
-      ) : filtered.length === 0 ? (
-        <p className="px-6 pt-8 pb-12 text-center text-muted">
-          No {nounPlural} match '{query.trim()}'
-        </p>
+function NoRecords({ nounPlural, onAdd, addLabel }: { nounPlural: string; onAdd: () => void; addLabel: string }) {
+  return (
+    <div className="px-6 pt-10 pb-14 text-center">
+      <p className="text-[16px] font-semibold">No {nounPlural} yet</p>
+      <Button className="mt-4" onClick={onAdd}>
+        <Plus className="size-4" aria-hidden />
+        {addLabel}
+      </Button>
+    </div>
+  )
+}
+
+const ARIA_SORT = { asc: 'ascending', desc: 'descending' } as const
+
+function HeaderCell<T>({
+  column,
+  sorted,
+  canSort,
+  onToggleSort,
+}: {
+  column: Column<T>
+  sorted: false | SortDirection
+  canSort: boolean
+  onToggleSort: ((event: unknown) => void) | undefined
+}) {
+  return (
+    <th
+      scope="col"
+      aria-sort={sorted ? ARIA_SORT[sorted] : undefined}
+      className={cn(
+        'px-4 py-2.5 text-[12.5px] font-medium whitespace-nowrap text-muted first:pl-6',
+        column.numeric && 'text-right',
+      )}
+    >
+      {canSort ? (
+        <button
+          type="button"
+          onClick={onToggleSort}
+          className={cn(
+            'inline-flex items-center gap-1 hover:text-ink',
+            sorted && 'text-ink',
+            column.numeric && 'flex-row-reverse',
+          )}
+        >
+          {column.header}
+          {sorted === 'asc' && <ArrowUp className="size-3.5" aria-hidden />}
+          {sorted === 'desc' && <ArrowDown className="size-3.5" aria-hidden />}
+        </button>
       ) : (
-        <table className="w-full border-collapse text-left">
-          <thead>
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id} className="border-t border-line">
-                {group.headers.map((header, index) => {
-                  const spec = columns[index]
-                  const sorted = header.column.getIsSorted()
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                      className={cn('px-4 py-2.5 text-[12.5px] font-medium whitespace-nowrap text-muted first:pl-6', spec.numeric && 'text-right')}
-                    >
-                      {header.column.getCanSort() ? (
-                        <button
-                          type="button"
-                          onClick={header.column.getToggleSortingHandler()}
-                          className={cn('inline-flex items-center gap-1 hover:text-ink', sorted && 'text-ink', spec.numeric && 'flex-row-reverse')}
-                        >
-                          {spec.header}
-                          {sorted === 'asc' && <ArrowUp className="size-3.5" aria-hidden />}
-                          {sorted === 'desc' && <ArrowDown className="size-3.5" aria-hidden />}
-                        </button>
-                      ) : (
-                        spec.header
-                      )}
-                    </th>
-                  )
-                })}
-                <th scope="col" className="w-24 pr-6">
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {pageRows.map((row) => {
-              const item = row.original
-              const name = rowName(item)
-              return (
-                <tr key={row.id} onClick={() => onOpen(item)} className="cursor-pointer border-t border-line hover:bg-hover">
-                  {columns.map((column) => (
-                    <td
-                      key={column.id}
-                      className={cn('px-4 py-3 align-middle first:pl-6', column.numeric && 'num text-right', column.className)}
-                    >
-                      {column.cell(item)}
-                    </td>
-                  ))}
-                  <td className="pr-6 text-right whitespace-nowrap" onClick={(event) => event.stopPropagation()}>
-                    <Tooltip label="Edit">
-                      <Button variant="quiet" size="icon" aria-label={`Edit ${name}`} onClick={() => onEdit(item)}>
-                        <Pencil className="size-4" aria-hidden />
-                      </Button>
-                    </Tooltip>
-                    <Tooltip label="Delete">
-                      <Button
-                        variant="quiet"
-                        size="icon"
-                        aria-label={`Delete ${name}`}
-                        onClick={() => onDelete(item)}
-                        className="hover:text-raspberry-text"
-                      >
-                        <Trash className="size-4" aria-hidden />
-                      </Button>
-                    </Tooltip>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
+        column.header
       )}
+    </th>
+  )
+}
 
-      {filtered.length > PAGE_SIZE && (
-        <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-3 text-[13px] text-muted">
-          <span>
-            {first} to {last} of {filtered.length} {nounPlural}
-          </span>
-          <Button variant="quiet" size="icon" aria-label="Previous page" disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}>
-            <ChevronLeft className="size-4" aria-hidden />
+function BodyRow<T>({
+  item,
+  name,
+  columns,
+  onOpen,
+  onEdit,
+  onDelete,
+}: {
+  item: T
+  name: string
+  columns: Column<T>[]
+  onOpen: (row: T) => void
+  onEdit: (row: T) => void
+  onDelete: (row: T) => void
+}) {
+  return (
+    <tr onClick={() => onOpen(item)} className="cursor-pointer border-t border-line hover:bg-hover">
+      {columns.map((column) => (
+        <td
+          key={column.id}
+          className={cn('px-4 py-3 align-middle first:pl-6', column.numeric && 'num text-right', column.className)}
+        >
+          {column.cell(item)}
+        </td>
+      ))}
+      {/* Clicking Edit or Delete shouldn't also open the row. */}
+      <td className="pr-6 text-right whitespace-nowrap" onClick={stopRowClick}>
+        <Tooltip label="Edit">
+          <Button variant="quiet" size="icon" aria-label={`Edit ${name}`} onClick={() => onEdit(item)}>
+            <Pencil className="size-4" aria-hidden />
           </Button>
-          <Button variant="quiet" size="icon" aria-label="Next page" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>
-            <ChevronRight className="size-4" aria-hidden />
+        </Tooltip>
+        <Tooltip label="Delete">
+          <Button
+            variant="quiet"
+            size="icon"
+            aria-label={`Delete ${name}`}
+            onClick={() => onDelete(item)}
+            className="hover:text-raspberry-text"
+          >
+            <Trash className="size-4" aria-hidden />
           </Button>
-        </div>
-      )}
-      {filtered.length > 0 && filtered.length <= PAGE_SIZE && <div className="h-2" aria-hidden />}
-      <span className="sr-only" aria-live="polite">
-        {query.trim() ? `${filtered.length} ${filtered.length === 1 ? noun : nounPlural} found` : ''}
+        </Tooltip>
+      </td>
+    </tr>
+  )
+}
+
+/** "1 to 25 of 30 deals", with the previous and next page buttons. */
+function Pager({
+  pageIndex,
+  total,
+  nounPlural,
+  hasPrevious,
+  hasNext,
+  onPrevious,
+  onNext,
+}: {
+  pageIndex: number
+  total: number
+  nounPlural: string
+  hasPrevious: boolean
+  hasNext: boolean
+  onPrevious: () => void
+  onNext: () => void
+}) {
+  const firstShown = pageIndex * PAGE_SIZE + 1
+  const lastShown = Math.min(firstShown + PAGE_SIZE - 1, total)
+  return (
+    <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-3 text-[13px] text-muted">
+      <span>
+        {firstShown} to {lastShown} of {total} {nounPlural}
       </span>
-    </section>
+      <Button variant="quiet" size="icon" aria-label="Previous page" disabled={!hasPrevious} onClick={onPrevious}>
+        <ChevronLeft className="size-4" aria-hidden />
+      </Button>
+      <Button variant="quiet" size="icon" aria-label="Next page" disabled={!hasNext} onClick={onNext}>
+        <ChevronRight className="size-4" aria-hidden />
+      </Button>
+    </div>
   )
 }

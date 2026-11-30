@@ -16,6 +16,8 @@ export type TimelineEntry = {
   on: { kind: 'contact' | 'deal'; id: number; name: string }
 }
 
+export const recordPath = (on: TimelineEntry['on']) => `/${on.kind === 'deal' ? 'deals' : 'contacts'}/${on.id}`
+
 export type ActivityInput = {
   type: Exclude<ActivityType, 'stage_change'>
   description: string
@@ -26,8 +28,9 @@ export type ActivityInput = {
 
 export function useLogActivity() {
   return useMutation({
-    mutationFn: (input: Omit<ActivityInput, 'occurred_at'> & { occurred_at: string | null; contact_id?: number; deal_id?: number }) =>
-      api<TimelineEntry>('/activities', { method: 'POST', body: input }),
+    mutationFn: (
+      input: Omit<ActivityInput, 'occurred_at'> & { occurred_at: string | null; contact_id?: number; deal_id?: number },
+    ) => api<TimelineEntry>('/activities', { method: 'POST', body: input }),
   })
 }
 

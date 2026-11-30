@@ -4,13 +4,18 @@ import type { ReactNode } from 'react'
 import { MemoryRouter } from 'react-router'
 import { TooltipProvider } from '@/components/ui/tooltip'
 
-/** Renders with the providers the app has: data, routes and tooltips. */
-export function renderWithApp(ui: ReactNode, client = new QueryClient({ defaultOptions: { queries: { retry: false } } })) {
+/** Tests check one answer at a time, so a failed request isn't retried. */
+function testQueryClient() {
+  return new QueryClient({ defaultOptions: { queries: { retry: false } } })
+}
+
+/** Renders with the providers the app has: data, routes and tooltips, starting at `path`. */
+export function renderWithApp(ui: ReactNode, client = testQueryClient(), { path = '/' }: { path?: string } = {}) {
   return {
     client,
     ...render(
       <QueryClientProvider client={client}>
-        <MemoryRouter>
+        <MemoryRouter initialEntries={[path]}>
           <TooltipProvider>{ui}</TooltipProvider>
         </MemoryRouter>
       </QueryClientProvider>,
@@ -27,9 +32,9 @@ export function fakeFetch(routes: Record<string, unknown | ((body: unknown) => R
     const body = init?.body ? JSON.parse(String(init.body)) : undefined
     calls.push({ method, path, body })
     const route = routes[`${method} ${path}`] ?? routes[path]
-    if (route === undefined) return new Response(JSON.stringify({ detail: 'Not found' }), { status: 404, headers: { 'Content-Type': 'application/json' } })
+    if (route === undefined) return jsonResponse({ detail: 'Not found' }, 404)
     if (typeof route === 'function') return route(body)
-    return new Response(JSON.stringify(route), { status: 200, headers: { 'Content-Type': 'application/json' } })
+    return jsonResponse(route)
   }
   return { fetchMock, calls }
 }

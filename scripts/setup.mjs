@@ -13,12 +13,18 @@ export function run(command, args, options = {}) {
   return spawnSync(command, args, { cwd: root, stdio: 'inherit', shell: isWindows, ...options })
 }
 
+// On Windows the child is a shell, so stop the whole tree it started.
+export function stopProcessTree(child) {
+  if (isWindows) spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' })
+  else child.kill('SIGTERM')
+}
+
 function stop(message) {
   console.error(`\n${message}\n`)
   process.exit(1)
 }
 
-export function setup() {
+function checkNode() {
   const major = Number(process.versions.node.split('.')[0])
   if (major < 24) {
     stop(
@@ -26,7 +32,9 @@ export function setup() {
         'Install the current LTS version from https://nodejs.org, then run the command again.',
     )
   }
+}
 
+function checkUv() {
   const uv = spawnSync('uv', ['--version'], { shell: isWindows, encoding: 'utf8' })
   if (uv.error || uv.status !== 0) {
     stop(
@@ -34,21 +42,48 @@ export function setup() {
         'Install it from https://docs.astral.sh/uv/getting-started/installation/, then run the command again.',
     )
   }
+}
 
+/** Runs `npm install` the first time, and again whenever package-lock.json has changed since. */
+function installNodePackages() {
   const lock = path.join(root, 'package-lock.json')
   const installed = path.join(root, 'node_modules', '.package-lock.json')
   const needsInstall =
     !existsSync(installed) || (existsSync(lock) && statSync(lock).mtimeMs > statSync(installed).mtimeMs)
-  if (needsInstall) {
-    console.log("Installing Accountable's packages. This needs the internet the first time only.")
-    if (run('npm', ['install']).status !== 0) {
-      stop('Installing the packages failed. Check the internet connection, then run the command again.')
-    }
-    const now = new Date()
-    utimesSync(installed, now, now)
-  }
+  if (!needsInstall) return
 
+  console.log("Installing Accountable's packages. This needs the internet the first time only.")
+  if (run('npm', ['install']).status !== 0) {
+    stop('Installing the packages failed. Check the internet connection, then run the command again.')
+  }
+  // npm leaves the file alone when nothing changed, so mark it newer than the lock to skip next time.
+  const now = new Date()
+  utimesSync(installed, now, now)
+}
+
+function installPythonPackages() {
   if (run('uv', ['sync', '--quiet']).status !== 0) {
     stop('Installing the Python packages failed. Check the internet connection, then run the command again.')
   }
+}
+
+export function setup() {
+  checkNode()
+  checkUv()
+  installNodePackages()
+  installPythonPackages()
+}
+
+/** Runs every step, even after one fails, prints a summary, and exits non-zero if any step failed. */
+export function runAllAndReport(steps) {
+  const results = steps.map(([name, command, args]) => {
+    console.log(`\n${name}\n`)
+    const result = run(command, args)
+    if (result.error?.code === 'ENOENT') console.error(`${command} isn't installed.`)
+    return { name, passed: result.status === 0 }
+  })
+
+  console.log('\nResults')
+  for (const { name, passed } of results) console.log(`  ${name}: ${passed ? 'passed' : 'FAILED'}`)
+  process.exit(results.every((result) => result.passed) ? 0 : 1)
 }

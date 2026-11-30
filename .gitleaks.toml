@@ -1,0 +1,15 @@
+# gitleaks scans the working tree with its default rules. It skips the git-ignored .env, which holds
+# local secrets on purpose and never enters git, and other git-ignored folders that aren't the repo's own code.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Git-ignored files: the local .env, installed packages, builds, test output and the local database"
+paths = [
+  '''(^|/)\.env$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)\.git/''',
+  '''(^|/)(dist|coverage|htmlcov|test-results|playwright-report|data)/''',
+  '''(^|/)\.(pytest|ruff)_cache/''',
+]

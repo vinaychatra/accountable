@@ -11,7 +11,7 @@ test('add, find, edit, and keep organizations after a refresh', async ({ page })
   await expect(row(page, 'Acme Freight')).toContainText('Logistics')
 
   await page.getByRole('searchbox', { name: 'Search organizations' }).fill('acme')
-  expect(await firstColumn(page)).toEqual(['Acme Freight'])
+  await expect.poll(() => firstColumn(page)).toEqual(['Acme Freight'])
 
   await page.reload()
   await expect(row(page, 'Acme Freight')).toBeVisible()
@@ -26,14 +26,14 @@ test('add, find, edit, and keep organizations after a refresh', async ({ page })
 
 test('sort by name, numbers and money', async ({ page }) => {
   await page.goto('/organizations')
-  expect((await firstColumn(page))[0]).toBe('Brightwave Software')
+  await expect.poll(async () => (await firstColumn(page))[0]).toBe('Brightwave Software')
   await page.getByRole('button', { name: 'Name' }).click()
   await page.getByRole('button', { name: 'Name' }).click()
-  expect((await firstColumn(page))[0]).toBe('Ridgeway Logistics')
+  await expect.poll(async () => (await firstColumn(page))[0]).toBe('Ridgeway Logistics')
   await page.getByRole('button', { name: 'Open pipeline' }).click()
-  expect((await firstColumn(page))[0]).toBe('Larkfield Financial')
+  await expect.poll(async () => (await firstColumn(page))[0]).toBe('Larkfield Financial')
   await page.getByRole('button', { name: 'Open pipeline' }).click()
-  expect(await firstColumn(page)).toEqual([
+  await expect.poll(() => firstColumn(page)).toEqual([
     'Northpine Health',
     'Halden Manufacturing',
     'Copperleaf Retail',

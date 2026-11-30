@@ -1,13 +1,14 @@
 from datetime import date, datetime, timedelta
+from itertools import pairwise
 
 import pytest
+from fastapi.testclient import TestClient
 from sqlalchemy import delete, func, select
 
 from backend import clock, db, seed
 from backend.db import activities, contacts, deals, organizations
 from backend.main import create_app
 from backend.tests.conftest import by_name, new_org
-from fastapi.testclient import TestClient
 
 
 def count(engine, table, *conditions):
@@ -25,7 +26,12 @@ def test_the_counts_statuses_and_links(sample_client):
 
     people = sample_client.get("/api/contacts").json()
     statuses = [person["status"] for person in people]
-    assert (len(people), statuses.count("lead"), statuses.count("qualified"), statuses.count("customer")) == (15, 6, 4, 5)
+    assert (len(people), statuses.count("lead"), statuses.count("qualified"), statuses.count("customer")) == (
+        15,
+        6,
+        4,
+        5,
+    )
     assert sorted(p["name"] for p in people if p["organization"] is None) == ["Leo Fischer", "Nadia Haddad"]
 
     all_deals = sample_client.get("/api/deals").json()
@@ -37,11 +43,23 @@ def test_the_counts_statuses_and_links(sample_client):
     assert larkfield["contact_count"] == 2
     assert not [d for d in all_deals if d["organization"] and d["organization"]["name"] == "Larkfield Financial"]
     assert {o["industry"] for o in orgs} == {
-        "Software", "Manufacturing", "Healthcare", "Retail", "Logistics", "Financial services",
+        "Software",
+        "Manufacturing",
+        "Healthcare",
+        "Retail",
+        "Logistics",
+        "Financial services",
     }
 
     stages = [d["stage"] for d in all_deals]
-    assert [stages.count(s) for s in ("new", "qualified", "proposal", "negotiation", "won", "lost")] == [2, 2, 3, 2, 8, 3]
+    assert [stages.count(s) for s in ("new", "qualified", "proposal", "negotiation", "won", "lost")] == [
+        2,
+        2,
+        3,
+        2,
+        8,
+        3,
+    ]
 
 
 @pytest.mark.parametrize(
@@ -62,9 +80,10 @@ def test_dates_on_any_day(tmp_path, now):
         rows = {row.name: row for row in conn.execute(select(deals))}
         changes = conn.execute(select(activities).where(activities.c.type == "stage_change")).all()
         others = conn.execute(select(activities).where(activities.c.type != "stage_change")).all()
-        stamps = conn.execute(select(organizations.c.created_at)).scalars().all() + conn.execute(
-            select(contacts.c.created_at)
-        ).scalars().all()
+        stamps = [
+            *conn.execute(select(organizations.c.created_at)).scalars(),
+            *conn.execute(select(contacts.c.created_at)).scalars(),
+        ]
     engine.dispose()
     today = now.date()
 
@@ -84,11 +103,14 @@ def test_dates_on_any_day(tmp_path, now):
     assert all(row.created_at <= now for row in rows.values())
     assert all(stamp <= now for stamp in stamps)
     for row in rows.values():
-        moves = sorted((c.occurred_at, c.id) for c in changes if c.deal_id == row.id)
+        moves = sorted((c for c in changes if c.deal_id == row.id), key=lambda c: c.occurred_at)
         if row.stage in ("won", "lost"):
-            assert moves[-1][0].date() <= row.close_date, row.name
-        times = [c.occurred_at for c in sorted((c for c in changes if c.deal_id == row.id), key=lambda c: c.id)]
-        assert times == sorted(times, reverse=True), row.name  # written latest first, so ids run newest to oldest
+            assert moves[-1].occurred_at.date() <= row.close_date, row.name
+        if moves:
+            # In time order, each move starts where the last one ended and the last ends at the current stage.
+            assert len({move.occurred_at for move in moves}) == len(moves), row.name
+            assert all(earlier.to_stage == later.from_stage for earlier, later in pairwise(moves)), row.name
+            assert moves[-1].to_stage == row.stage, row.name
 
 
 def test_sample_data_only_goes_into_a_new_database(db_file):

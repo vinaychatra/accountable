@@ -1,8 +1,8 @@
 """Deals: the routes, and the rules for stages, probabilities, expected revenue,
 late deals and the order of cards on the board."""
 
-from datetime import date
-from typing import Literal
+from datetime import date, datetime
+from typing import Literal, TypedDict
 
 from fastapi import APIRouter, Response
 from pydantic import BaseModel, Field
@@ -10,15 +10,23 @@ from sqlalchemy import Connection, Row, delete, func, insert, select, update
 
 from backend import activities as activities_section
 from backend import clock
-from backend.db import DB, activities, contacts, deals, organizations
+from backend.db import DB, activities, contacts, deals, exists, insert_row, organizations
 from backend.errors import FieldErrors, Name, OptionalDate, missing_link, not_found
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
 
 # Rules ---------------------------------------------------------------------------------
 
+
+class StageRules(TypedDict):
+    key: str
+    label: str
+    probability: int  # the usual probability for a deal at this stage
+    open: bool
+
+
 # The stage order everywhere: columns, funnel, pickers and sorting.
-STAGES = [
+STAGES: list[StageRules] = [
     {"key": "new", "label": "New", "probability": 10, "open": True},
     {"key": "qualified", "label": "Qualified", "probability": 25, "open": True},
     {"key": "proposal", "label": "Proposal", "probability": 50, "open": True},
@@ -78,12 +86,15 @@ def stage_values(stage: str, today: date, probability: int | None = None, close_
     return {"stage": stage, "probability": probability, "close_date": close_date}
 
 
+def position_above(below: float | None) -> float:
+    """A position above the card at `below`, or the first position in an empty column."""
+    return 1.0 if below is None else below - 1.0
+
+
 def position_between(above: float | None, below: float | None) -> float | None:
     """A position between two neighbours, or None when they're too close and the column needs renumbering."""
-    if above is None and below is None:
-        return 1.0
     if above is None:
-        return below - 1.0
+        return position_above(below)
     if below is None:
         return above + 1.0
     if below - above < MIN_GAP:
@@ -93,7 +104,7 @@ def position_between(above: float | None, below: float | None) -> float | None:
 
 def top_position(conn: Connection, stage: str) -> float:
     lowest = conn.execute(select(func.min(deals.c.position)).where(deals.c.stage == stage)).scalar()
-    return position_between(None, lowest)
+    return position_above(lowest)
 
 
 def renumber_column(conn: Connection, stage: str) -> None:
@@ -122,17 +133,22 @@ def change_stage(
     values = stage_values(to_stage, now.date(), probability, close_date)
     values["position"] = top_position(conn, to_stage) if position is None else position
     conn.execute(update(deals).where(deals.c.id == deal.id).values(**values, updated_at=now))
+    record_stage_change(conn, deal.id, deal.stage, to_stage, now)
+
+
+def record_stage_change(conn: Connection, deal_id: int, from_stage: str, to_stage: str, at: datetime) -> None:
+    """Adds the "Moved from" entry to the deal's timeline."""
     conn.execute(
         insert(activities).values(
             type="stage_change",
-            deal_id=deal.id,
-            description=f"Moved from {stage_label(deal.stage)} to {stage_label(to_stage)}",
-            occurred_at=now,
-            from_stage=deal.stage,
+            deal_id=deal_id,
+            description=f"Moved from {stage_label(from_stage)} to {stage_label(to_stage)}",
+            occurred_at=at,
+            from_stage=from_stage,
             to_stage=to_stage,
             follow_up_done=False,
-            created_at=now,
-            updated_at=now,
+            created_at=at,
+            updated_at=at,
         )
     )
 
@@ -198,19 +214,15 @@ class DealIn(BaseModel):
 
 def _check_links(conn: Connection, body: DealIn) -> None:
     problems = {}
-    if body.organization_id is not None and conn.execute(
-        select(organizations.c.id).where(organizations.c.id == body.organization_id)
-    ).first() is None:
+    if body.organization_id is not None and not exists(conn, organizations, body.organization_id):
         problems["organization_id"] = missing_link("organization")
-    if body.contact_id is not None and conn.execute(
-        select(contacts.c.id).where(contacts.c.id == body.contact_id)
-    ).first() is None:
+    if body.contact_id is not None and not exists(conn, contacts, body.contact_id):
         problems["contact_id"] = missing_link("contact")
     if problems:
         raise FieldErrors(problems)
 
 
-def _get(conn: Connection, deal_id: int) -> dict:
+def _get_dict(conn: Connection, deal_id: int) -> dict:
     found = list_deals(conn, deals.c.id == deal_id)
     if not found:
         raise not_found("deal")
@@ -229,27 +241,36 @@ def create_deal(body: DealIn, db: DB) -> dict:
         _check_links(conn, body)
         now = clock.now()
         values = stage_values(body.stage, now.date(), body.probability, body.close_date)
-        new_id = conn.execute(
-            insert(deals).values(
-                name=body.name,
-                organization_id=body.organization_id,
-                contact_id=body.contact_id,
-                value=body.value,
-                position=top_position(conn, body.stage),
-                created_at=now,
-                updated_at=now,
-                **values,
-            )
-        ).inserted_primary_key[0]
-        return _get(conn, new_id)
+        new_id = insert_row(
+            conn,
+            deals,
+            name=body.name,
+            organization_id=body.organization_id,
+            contact_id=body.contact_id,
+            value=body.value,
+            position=top_position(conn, body.stage),
+            created_at=now,
+            updated_at=now,
+            **values,
+        )
+        return _get_dict(conn, new_id)
 
 
 @router.get("/{deal_id}")
 def one_deal(deal_id: int, db: DB) -> dict:
     with db.connect() as conn:
-        deal = _get(conn, deal_id)
+        deal = _get_dict(conn, deal_id)
         deal["timeline"] = activities_section.deal_timeline(conn, deal_id)
         return deal
+
+
+def _update_in_same_stage(conn: Connection, deal: Row, body: DealIn, today: date) -> None:
+    if not is_open(deal.stage) and body.close_date is None:
+        raise FieldErrors({"close_date": "A won or lost deal needs a close date."})
+    # A probability set by hand is kept until the stage changes, even when none is sent.
+    probability = deal.probability if body.probability is None else body.probability
+    values = stage_values(deal.stage, today, probability, body.close_date)
+    conn.execute(update(deals).where(deals.c.id == deal.id).values(**values))
 
 
 @router.put("/{deal_id}")
@@ -272,13 +293,8 @@ def update_deal(deal_id: int, body: DealIn, db: DB) -> dict:
         if body.stage != deal.stage:
             change_stage(conn, deal, body.stage, probability=body.probability, close_date=body.close_date)
         else:
-            if not is_open(deal.stage) and body.close_date is None:
-                raise FieldErrors({"close_date": "A won or lost deal needs a close date."})
-            # A probability set by hand is kept until the stage changes, even when none is sent.
-            probability = deal.probability if body.probability is None else body.probability
-            values = stage_values(deal.stage, now.date(), probability, body.close_date)
-            conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
-        return _get(conn, deal_id)
+            _update_in_same_stage(conn, deal, body, now.date())
+        return _get_dict(conn, deal_id)
 
 
 @router.delete("/{deal_id}", status_code=204)

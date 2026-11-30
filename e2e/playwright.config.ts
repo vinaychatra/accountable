@@ -19,7 +19,7 @@ export default defineConfig({
   webServer: [
     {
       command: 'node start-backend.mjs',
-      env: { ACCOUNTABLE_TEST_DB: TEST_DB },
+      env: { ACCOUNTABLE_TEST_DB: TEST_DB, ACCOUNTABLE_TEST_API_PORT: String(API_PORT) },
       url: `http://127.0.0.1:${API_PORT}/api/health`,
       reuseExistingServer: false,
       timeout: 60_000,

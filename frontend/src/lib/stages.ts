@@ -36,6 +36,9 @@ export const ACTIVITY_TYPES: Record<ActivityType, Look & { icon: LucideIcon }> =
   stage_change: { label: 'Stage change', fill: '#118AB2', text: '#0B6E8E', tint: '#DBEDF3', icon: ArrowRightLeft },
 }
 
+/** Won and lost deals are closed, and carry the date they closed. */
+export const isClosedStage = (stage: StageKey) => stage === 'won' || stage === 'lost'
+
 export type StageRule = { key: StageKey; label: string; probability: number; open: boolean }
 export type Meta = {
   stages: StageRule[]

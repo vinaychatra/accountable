@@ -16,7 +16,12 @@ def test_the_furthest_stage_reached():
 
 def test_six_months_across_a_year_end():
     assert month_starts(date(2027, 2, 14)) == [
-        date(2026, 9, 1), date(2026, 10, 1), date(2026, 11, 1), date(2026, 12, 1), date(2027, 1, 1), date(2027, 2, 1),
+        date(2026, 9, 1),
+        date(2026, 10, 1),
+        date(2026, 11, 1),
+        date(2026, 12, 1),
+        date(2027, 1, 1),
+        date(2027, 2, 1),
     ]
 
 
@@ -63,9 +68,16 @@ def test_the_sample_follow_ups_and_recent_activity(sample_client):
     recent = dashboard["recent"]
     assert len(recent) == 10
     assert [r["on"]["name"] for r in recent] == [
-        "Clinic scheduling suite", "Point-of-sale refresh", "Point-of-sale refresh", "Maya Chen",
-        "Fleet tracking rollout", "Hannah Lindqvist", "Clinic scheduling suite", "Data migration",
-        "Platform upgrade", "Grace Liu",
+        "Clinic scheduling suite",
+        "Point-of-sale refresh",
+        "Point-of-sale refresh",
+        "Maya Chen",
+        "Fleet tracking rollout",
+        "Hannah Lindqvist",
+        "Clinic scheduling suite",
+        "Data migration",
+        "Platform upgrade",
+        "Grace Liu",
     ]
     assert recent[1]["type"] == "stage_change"
     assert (recent[1]["from_stage"], recent[1]["to_stage"]) == ("qualified", "proposal")
@@ -96,4 +108,9 @@ def test_an_empty_database_gives_zero_figures(client):
     assert [f["share"] for f in dashboard["funnel"]] == [None, None, None, None, None]
     assert dashboard["recent"] == [] and dashboard["follow_ups"] == {"overdue": [], "upcoming": []}
     new_deal(client, stage="won", value=5000)
-    assert client.get("/api/dashboard").json()["months"][-1] == {"month": NOW.strftime("%Y-%m"), "revenue": 5000, "won": 1, "lost": 0}
+    assert client.get("/api/dashboard").json()["months"][-1] == {
+        "month": NOW.strftime("%Y-%m"),
+        "revenue": 5000,
+        "won": 1,
+        "lost": 0,
+    }

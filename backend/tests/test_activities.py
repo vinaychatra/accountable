@@ -86,9 +86,12 @@ def test_editing_keeps_the_record_it_is_on(client):
 
 def test_stage_changes_cant_be_logged_edited_or_deleted(client):
     deal = new_deal(client)
-    assert client.post(
-        "/api/activities", json={"type": "stage_change", "deal_id": deal["id"], "description": "Moved"}
-    ).status_code == 422
+    assert (
+        client.post(
+            "/api/activities", json={"type": "stage_change", "deal_id": deal["id"], "description": "Moved"}
+        ).status_code
+        == 422
+    )
     client.put(f"/api/deals/{deal['id']}", json={"name": deal["name"], "stage": "qualified"})
     change = client.get(f"/api/deals/{deal['id']}").json()["timeline"][0]
     body = {"type": "note", "description": "x", "occurred_at": "2026-11-27T10:00"}

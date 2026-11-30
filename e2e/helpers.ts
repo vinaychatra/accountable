@@ -5,9 +5,30 @@ export function row(page: Page, text: string): Locator {
   return page.getByRole('row').filter({ hasText: text })
 }
 
+/** The table's data rows, without its header row. */
+export function tableRows(page: Page): Locator {
+  return page.getByRole('row').filter({ has: page.getByRole('cell') })
+}
+
 /** The names in the first column, top to bottom. */
 export async function firstColumn(page: Page): Promise<string[]> {
-  return page.locator('tbody tr td:first-child').allInnerTexts()
+  const rows = await tableRows(page).all()
+  return Promise.all(rows.map((tableRow) => tableRow.getByRole('cell').first().innerText()))
+}
+
+/**
+ * The deal cards on the pipeline board, or in one of its columns. A card's role is button,
+ * as are the column's other controls, so the card's own element is what tells them apart.
+ */
+export function dealCards(scope: Page | Locator): Locator {
+  return scope.locator('article')
+}
+
+/** A date as the date inputs take it, such as 2026-03-09, counted in days from today. */
+export function isoDate(daysFromToday = 0): string {
+  const day = new Date()
+  day.setDate(day.getDate() + daysFromToday)
+  return `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`
 }
 
 /** The side panel a form sits in. */

@@ -1,7 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
-import type { z } from 'zod'
 import { errorProps, Field, showSaveError } from '@/components/FormSheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -9,12 +8,16 @@ import { Textarea } from '@/components/ui/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { nowInput } from '@/lib/format'
 import { ACTIVITY_TYPES } from '@/lib/stages'
-import { activitySchema, KINDS } from './ActivityForm'
 import { useLogActivity } from './api'
+import { type ActivityValues, activitySchema, LOGGABLE_TYPES } from './schema'
 
-type Values = z.infer<typeof activitySchema>
-
-const blank = (): Values => ({ type: 'note', description: '', occurred_at: nowInput(), follow_up_date: '', follow_up_done: false })
+const blankActivity = (): ActivityValues => ({
+  type: 'note',
+  description: '',
+  occurred_at: nowInput(),
+  follow_up_date: '',
+  follow_up_done: false,
+})
 
 // How often the untouched "When it happened" field catches up with the clock.
 const CLOCK_TICK_MS = 15_000
@@ -22,7 +25,11 @@ const CLOCK_TICK_MS = 15_000
 /** The "Log activity" box at the top of a timeline: a note, call or email on this contact or deal. */
 export function LogActivity({ on }: { on: { contact_id: number } | { deal_id: number } }) {
   const log = useLogActivity()
-  const form = useForm<Values>({ resolver: zodResolver(activitySchema), defaultValues: blank(), mode: 'onSubmit' })
+  const form = useForm<ActivityValues>({
+    resolver: zodResolver(activitySchema),
+    defaultValues: blankActivity(),
+    mode: 'onSubmit',
+  })
   const { register, handleSubmit, reset, resetField, setError, control, formState } = form
   const errors = formState.errors
   // Read here so the form tracks it: whether the user changed "When it happened".
@@ -40,9 +47,9 @@ export function LogActivity({ on }: { on: { contact_id: number } | { deal_id: nu
     const occurred_at = form.formState.dirtyFields.occurred_at ? values.occurred_at : null
     try {
       await log.mutateAsync({ ...values, occurred_at, follow_up_date: values.follow_up_date || null, ...on })
-      reset(blank())
+      reset(blankActivity())
     } catch (error) {
-      showSaveError(error, (field, message) => setError(field as keyof Values, { message }), 'activity')
+      showSaveError(error, (field, message) => setError(field as keyof ActivityValues, { message }), 'activity')
     }
   })
 
@@ -52,13 +59,19 @@ export function LogActivity({ on }: { on: { contact_id: number } | { deal_id: nu
         control={control}
         name="type"
         render={({ field }) => (
-          <ToggleGroup type="single" aria-label="Type" value={field.value} onValueChange={(value) => value && field.onChange(value)} className="bg-white">
-            {KINDS.map((kind) => {
-              const Icon = ACTIVITY_TYPES[kind].icon
+          <ToggleGroup
+            type="single"
+            aria-label="Type"
+            value={field.value}
+            onValueChange={(value) => value && field.onChange(value)}
+            className="bg-white"
+          >
+            {LOGGABLE_TYPES.map((type) => {
+              const Icon = ACTIVITY_TYPES[type].icon
               return (
-                <ToggleGroupItem key={kind} value={kind} className="data-[state=on]:bg-page">
+                <ToggleGroupItem key={type} value={type} className="data-[state=on]:bg-page">
                   <Icon className="size-3.5" aria-hidden />
-                  {ACTIVITY_TYPES[kind].label}
+                  {ACTIVITY_TYPES[type].label}
                 </ToggleGroupItem>
               )
             })}
@@ -66,14 +79,29 @@ export function LogActivity({ on }: { on: { contact_id: number } | { deal_id: nu
         )}
       />
       <Field label="Description" htmlFor="log-description" error={errors.description?.message} className="mt-3">
-        <Textarea rows={2} className="min-h-16" placeholder="What happened?" {...errorProps('log-description', errors.description?.message)} {...register('description')} />
+        <Textarea
+          rows={2}
+          className="min-h-16"
+          placeholder="What happened?"
+          {...errorProps('log-description', errors.description?.message)}
+          {...register('description')}
+        />
       </Field>
       <div className="grid grid-cols-[1fr_1fr_auto] items-start gap-3">
         <Field label="When it happened" htmlFor="log-when" error={errors.occurred_at?.message}>
-          <Input type="datetime-local" max={nowInput()} {...errorProps('log-when', errors.occurred_at?.message)} {...register('occurred_at')} />
+          <Input
+            type="datetime-local"
+            max={nowInput()}
+            {...errorProps('log-when', errors.occurred_at?.message)}
+            {...register('occurred_at')}
+          />
         </Field>
         <Field label="Follow-up" htmlFor="log-follow-up" error={errors.follow_up_date?.message}>
-          <Input type="date" {...errorProps('log-follow-up', errors.follow_up_date?.message)} {...register('follow_up_date')} />
+          <Input
+            type="date"
+            {...errorProps('log-follow-up', errors.follow_up_date?.message)}
+            {...register('follow_up_date')}
+          />
         </Field>
         <Button type="submit" disabled={log.isPending} className="mt-[26px]">
           Log activity

@@ -12,6 +12,7 @@ from fastapi import Depends, Request
 from sqlalchemy import (
     Boolean,
     Column,
+    Connection,
     Date,
     DateTime,
     Engine,
@@ -24,6 +25,8 @@ from sqlalchemy import (
     Table,
     Text,
     create_engine,
+    insert,
+    select,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -118,6 +121,15 @@ def reset_tables(conn) -> None:
     """Drop and recreate every table, inside the caller's transaction."""
     metadata.drop_all(conn)
     metadata.create_all(conn)
+
+
+def insert_row(conn: Connection, table: Table, **values) -> int:
+    """Adds a row and returns its new id."""
+    return conn.execute(insert(table).values(**values).returning(table.c.id)).scalar_one()
+
+
+def exists(conn: Connection, table: Table, record_id: int) -> bool:
+    return conn.execute(select(table.c.id).where(table.c.id == record_id)).first() is not None
 
 
 def get_engine(request: Request) -> Engine:

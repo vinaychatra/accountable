@@ -9,6 +9,8 @@ import {
   initials,
   money,
   moneyShort,
+  monthLabel,
+  nowInput,
   percent,
   plural,
   todayIso,
@@ -28,6 +30,7 @@ describe('money', () => {
     expect(moneyShort(85_000)).toBe('$85K')
     expect(moneyShort(1_200_000)).toBe('$1.2M')
     expect(moneyShort(2_000_000)).toBe('$2M')
+    expect(moneyShort(450)).toBe('$450')
   })
 })
 
@@ -53,6 +56,15 @@ describe('dates', () => {
   it('never moves a date-only string a day', () => {
     expect(date('2026-01-01')).toBe('Jan 1, 2026')
     expect(todayIso(new Date(2026, 0, 1, 0, 5))).toBe('2026-01-01')
+  })
+
+  it('writes now as a date-and-time field does', () => {
+    expect(nowInput(NOW)).toBe('2026-11-29T14:00')
+  })
+
+  it('names the month a chart bar stands for', () => {
+    expect(monthLabel('2026-11')).toBe('Nov')
+    expect(monthLabel('2026-01', 'long')).toBe('Jan 2026')
   })
 
   it('says when a follow-up is due', () => {

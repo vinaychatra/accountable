@@ -1,4 +1,5 @@
 import { expect, test } from './fixtures'
+import { dealCards, tableRows } from './helpers'
 import { SAMPLE } from './sample'
 
 test('the app lands on the dashboard, with sample data on every screen', async ({ page }) => {
@@ -17,11 +18,11 @@ test('the app lands on the dashboard, with sample data on every screen', async (
     await page.getByRole('link', { name, exact: true }).click()
     await expect(page).toHaveTitle(`${name} · Accountable`)
     await expect(page.getByRole('link', { name: example }).first()).toBeVisible()
-    await expect(page.locator('tbody tr')).toHaveCount(count)
+    await expect(tableRows(page)).toHaveCount(count)
   }
 
   await page.getByRole('link', { name: 'Pipeline', exact: true }).click()
   await expect(page).toHaveTitle('Pipeline · Accountable')
   await expect(page.getByTestId('board-value')).toContainText(SAMPLE.openPipeline)
-  await expect(page.locator('article')).toHaveCount(20)
+  await expect(dealCards(page)).toHaveCount(20)
 })

@@ -36,45 +36,46 @@ export function initials(name: string): string {
     .toUpperCase()
 }
 
-const read = (value: string | Date) => (typeof value === 'string' ? parseISO(value) : value)
+const toDate = (value: string | Date) => (typeof value === 'string' ? parseISO(value) : value)
 
 /** Mar 12, 2026 */
 export function date(value: string | Date): string {
-  return format(read(value), 'MMM d, yyyy')
+  return format(toDate(value), 'MMM d, yyyy')
 }
 
 /** Mar 12, or Mar 12, 2025 when it isn't this year. */
 export function dateShort(value: string | Date, now: Date = new Date()): string {
-  const day = read(value)
+  const day = toDate(value)
   return isSameYear(day, now) ? format(day, 'MMM d') : format(day, 'MMM d, yyyy')
 }
 
 /** Mar 12, 2026, 2:30 PM */
 export function dateTime(value: string | Date): string {
-  return format(read(value), 'MMM d, yyyy, h:mm a')
+  return format(toDate(value), 'MMM d, yyyy, h:mm a')
 }
 
 /** When a follow-up is due: "3 days overdue", "Today", "Tomorrow", or the date. */
 export function dueLabel(value: string, now: Date = new Date()): string {
-  const days = differenceInCalendarDays(read(value), now)
-  if (days < 0) return `${plural(-days, 'day')} overdue`
-  if (days === 0) return 'Today'
-  if (days === 1) return 'Tomorrow'
-  return dateShort(value, now)
+  return nearDayLabel(differenceInCalendarDays(toDate(value), now)) ?? dateShort(value, now)
 }
 
 /** How far ahead a date is, where nearness matters: "Today", "Tomorrow", "in 3 days". */
 export function daysAway(value: string, now: Date = new Date()): string {
-  const days = differenceInCalendarDays(read(value), now)
-  if (days < 0) return `${plural(-days, 'day')} overdue`
-  if (days === 0) return 'Today'
-  if (days === 1) return 'Tomorrow'
-  return `in ${days} days`
+  const days = differenceInCalendarDays(toDate(value), now)
+  return nearDayLabel(days) ?? `in ${days} days`
+}
+
+/** "3 days overdue", "Today" or "Tomorrow"; undefined for a day further ahead. */
+function nearDayLabel(daysFromToday: number): string | undefined {
+  if (daysFromToday < 0) return `${plural(-daysFromToday, 'day')} overdue`
+  if (daysFromToday === 0) return 'Today'
+  if (daysFromToday === 1) return 'Tomorrow'
+  return undefined
 }
 
 /** How long ago: "Just now", "5 minutes ago", "2 hours ago", "Yesterday", "Mar 3". */
 export function ago(value: string, now: Date = new Date()): string {
-  const then = read(value)
+  const then = toDate(value)
   const days = differenceInCalendarDays(now, then)
   if (days === 0) {
     const minutes = Math.max(differenceInMinutes(now, then), 0)

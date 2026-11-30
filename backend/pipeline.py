@@ -66,17 +66,21 @@ def _neighbour(conn: Connection, neighbour_id: int | None, deal_id: int, stage: 
     return row
 
 
-def _position(conn: Connection, body: Move, deal_id: int) -> float:
+def _position_between_neighbours(conn: Connection, body: Move, deal_id: int) -> float | None:
     above = _neighbour(conn, body.before_id, deal_id, body.stage)
     below = _neighbour(conn, body.after_id, deal_id, body.stage)
     if above is not None and below is not None and (above.position, above.id) >= (below.position, below.id):
         raise HTTPException(status_code=409, detail=STALE_BOARD)
-    position = position_between(above and above.position, below and below.position)
+    return position_between(above and above.position, below and below.position)
+
+
+def _drop_position(conn: Connection, body: Move, deal_id: int) -> float:
+    position = _position_between_neighbours(conn, body, deal_id)
     if position is None:
         renumber_column(conn, body.stage)
-        above = _neighbour(conn, body.before_id, deal_id, body.stage)
-        below = _neighbour(conn, body.after_id, deal_id, body.stage)
-        position = position_between(above and above.position, below and below.position)
+        position = _position_between_neighbours(conn, body, deal_id)
+        # Renumbered neighbours are at least a whole position apart, so there's always room now.
+        assert position is not None
     return position
 
 
@@ -84,13 +88,11 @@ def _position(conn: Connection, body: Move, deal_id: int) -> float:
 def move_deal(deal_id: int, body: Move, db: DB) -> dict:
     with db.begin() as conn:
         deal = get_row(conn, deal_id)
-        position = _position(conn, body, deal_id)
+        position = _drop_position(conn, body, deal_id)
         if body.stage != deal.stage:
             # A drag always uses the usual probability; Won and Lost get today as the close date.
             keep_date = deal.close_date if is_open(body.stage) else None
             change_stage(conn, deal, body.stage, close_date=keep_date, position=position)
         else:
-            conn.execute(
-                update(deals).where(deals.c.id == deal_id).values(position=position, updated_at=clock.now())
-            )
+            conn.execute(update(deals).where(deals.c.id == deal_id).values(position=position, updated_at=clock.now()))
         return build_pipeline(conn)

@@ -26,7 +26,11 @@ def test_the_board_has_six_columns_with_totals(client):
     board = client.get("/api/pipeline").json()
     assert [c["stage"] for c in board["columns"]] == ["new", "qualified", "proposal", "negotiation", "won", "lost"]
     assert names(board, "new") == ["B", "A"]  # newest at the top
-    assert {k: column(board, "new")[k] for k in ("count", "value", "expected")} == {"count": 2, "value": 30500, "expected": 3050}
+    assert {k: column(board, "new")[k] for k in ("count", "value", "expected")} == {
+        "count": 2,
+        "value": 30500,
+        "expected": 3050,
+    }
     assert board["board"] == {"count": 2, "value": 30500, "expected": 3050}
     assert column(board, "won")["deals"][0]["name"] == "C"
 
@@ -86,11 +90,11 @@ def test_renumbering_keeps_the_order(client):
     mover = new_deal(client, "Mover", stage="qualified")
     # B sits above A. Squeeze cards between them until there's no room left, then once more.
     above = b
-    for _ in range(60):
+    for number in range(60):
         board = move(client, mover, "new", before=above, after=a).json()
         assert names(board, "new")[-1] == "A"
         above = client.get(f"/api/deals/{mover['id']}").json()
-        mover = new_deal(client, f"Mover {_}", stage="qualified")
+        mover = new_deal(client, f"Mover {number}", stage="qualified")
     order = names(client.get("/api/pipeline").json(), "new")
     assert order[0] == "B" and order[-1] == "A" and len(order) == 62
     positions = [d["position"] for d in column(client.get("/api/pipeline").json(), "new")["deals"]]

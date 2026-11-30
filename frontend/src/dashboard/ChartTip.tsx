@@ -11,7 +11,15 @@ export function ChartTip({ title, children }: { title: string; children: ReactNo
 }
 
 /** The numbers behind a chart, for screen readers. */
-export function HiddenTable({ caption, headers, rows }: { caption: string; headers: string[]; rows: (string | number)[][] }) {
+export function HiddenTable({
+  caption,
+  headers,
+  rows,
+}: {
+  caption: string
+  headers: string[]
+  rows: (string | number)[][]
+}) {
   return (
     <table className="sr-only">
       <caption>{caption}</caption>

@@ -37,12 +37,12 @@ class FieldErrors(Exception):
         self.fields = fields
 
 
-def not_found(kind: str) -> HTTPException:
-    return HTTPException(status_code=404, detail=f"This {kind} doesn't exist. It may have been deleted.")
-
-
 def missing_link(kind: str) -> str:
     return f"This {kind} doesn't exist. It may have been deleted."
+
+
+def not_found(kind: str) -> HTTPException:
+    return HTTPException(status_code=404, detail=missing_link(kind))
 
 
 def _field_errors_response(fields: dict[str, str]) -> JSONResponse:
@@ -70,18 +70,15 @@ def install(app: FastAPI) -> None:
 
 
 def _fail(message: str) -> PydanticCustomError:
-    return PydanticCustomError("accountable", message)
+    # The message goes in as context for a fixed template, so it's used as it is.
+    return PydanticCustomError("accountable", "{message}", {"message": message})
 
 
 def _required_text(label: str, limit: int):
     def check(value: Any) -> str:
-        if value is None:
-            raise _fail(f"Enter a {label}.")
-        if not isinstance(value, str):
+        if not isinstance(value, str) or not value.strip():
             raise _fail(f"Enter a {label}.")
         value = value.strip()
-        if not value:
-            raise _fail(f"Enter a {label}.")
         if len(value) > limit:
             raise _fail(f"Keep the {label} to {limit:,} characters or fewer.")
         return value
@@ -127,5 +124,6 @@ Email = Annotated[str | None, BeforeValidator(_email)]
 OptionalDate = Annotated[date | None, BeforeValidator(_optional_date)]
 
 
-def optional_text(limit: int):
-    return Annotated[str | None, BeforeValidator(_optional_text(limit))]
+def optional_text(limit: int) -> BeforeValidator:
+    """For an optional text field: `Annotated[str | None, optional_text(limit)]`."""
+    return BeforeValidator(_optional_text(limit))

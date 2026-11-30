@@ -1,32 +1,29 @@
 import type { Locator, Page } from '@playwright/test'
-import { drag, panel, row, save } from './helpers'
+import { dealCards, drag, isoDate, panel, row, save } from './helpers'
 import { expect, test } from './fixtures'
 import { SAMPLE } from './sample'
 
 const column = (page: Page, stage: string) => page.getByRole('region', { name: stage, exact: true })
 const card = (page: Page, stage: string, name: string) => column(page, stage).getByRole('button', { name, exact: true })
+/** The deals' names in a column, top to bottom. Each card is named after its deal. */
 const order = (page: Page, stage: string) =>
-  column(page, stage).locator('article').evaluateAll((cards) => cards.map((c) => c.getAttribute('aria-label')))
+  dealCards(column(page, stage)).getByRole('button').evaluateAll((buttons) => buttons.map((button) => button.getAttribute('aria-label')))
 
-async function centre(locator: Locator) {
+/** Where a locator sits on screen: its centre point, and its top and bottom edges. */
+async function measure(locator: Locator) {
   const box = (await locator.boundingBox())!
   return { x: box.x + box.width / 2, y: box.y + box.height / 2, top: box.y, bottom: box.y + box.height }
 }
 
 /** A point between two cards in a column, or above the first, or below the last. */
 async function slot(page: Page, stage: string, place: 'top' | 'bottom' | { between: [string, string] }) {
-  const body = column(page, stage).locator('article').first()
-  const x = (await centre(body)).x
-  if (place === 'top') return { x, y: (await centre(body)).top + 8 }
-  if (place === 'bottom') return { x, y: (await centre(column(page, stage).locator('article').last())).bottom + 40 }
-  const above = await centre(card(page, stage, place.between[0]))
-  const below = await centre(card(page, stage, place.between[1]))
+  const firstCard = await measure(dealCards(column(page, stage)).first())
+  const x = firstCard.x
+  if (place === 'top') return { x, y: firstCard.top + 8 }
+  if (place === 'bottom') return { x, y: (await measure(dealCards(column(page, stage)).last())).bottom + 40 }
+  const above = await measure(card(page, stage, place.between[0]))
+  const below = await measure(card(page, stage, place.between[1]))
   return { x, y: (above.bottom + below.top) / 2 }
-}
-
-const today = () => {
-  const now = new Date()
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 }
 
 test.beforeEach(async ({ page }) => {
@@ -39,9 +36,9 @@ test('the board shows the sample totals and the late cards', async ({ page }) =>
   await expect(page.getByTestId('board-count')).toHaveText(String(SAMPLE.openDeals))
   for (const [stage, totals] of Object.entries(SAMPLE.columns)) {
     await expect(page.getByTestId(`totals-${stage.toLowerCase()}`)).toContainText(totals.value)
-    await expect(column(page, stage).locator('article')).toHaveCount(totals.count)
+    await expect(dealCards(column(page, stage))).toHaveCount(totals.count)
   }
-  const late = page.locator('article').filter({ hasText: 'Late' })
+  const late = dealCards(page).filter({ hasText: 'Late' })
   await expect(late).toHaveCount(3)
   for (const name of SAMPLE.lateDeals) await expect(page.getByRole('button', { name, exact: true })).toContainText('Late')
 })
@@ -62,12 +59,12 @@ test('a card dropped at the top, at the bottom or in an empty column stays there
   await drag(page, card(page, 'New', 'Support plan renewal'), await slot(page, 'Qualified', 'top'))
   await expect(card(page, 'Qualified', 'Support plan renewal')).toBeVisible()
   await drag(page, card(page, 'New', 'Loyalty app pilot'), await slot(page, 'Qualified', 'bottom'))
-  await expect(column(page, 'New').locator('article')).toHaveCount(0)
+  await expect(dealCards(column(page, 'New'))).toHaveCount(0)
   await page.reload()
   expect(await order(page, 'Qualified')).toEqual(['Support plan renewal', 'Patient portal upgrade', 'Fleet tracking rollout', 'Loyalty app pilot'])
 
   // New is empty now: drop a card anywhere in it.
-  const empty = await centre(column(page, 'New'))
+  const empty = await measure(column(page, 'New'))
   await drag(page, card(page, 'Qualified', 'Fleet tracking rollout'), { x: empty.x, y: empty.y })
   await expect(card(page, 'New', 'Fleet tracking rollout')).toContainText('10%')
   await page.reload()
@@ -118,7 +115,7 @@ test('dragging to Won sets the close date to today and adds the stage change', a
   await expect(card(page, 'Won', 'Clinic scheduling suite')).toBeVisible()
   const deals = await (await page.request.get('/api/deals')).json()
   const clinic = deals.find((d: { name: string }) => d.name === 'Clinic scheduling suite')
-  expect(clinic.close_date).toBe(today())
+  expect(clinic.close_date).toBe(isoDate())
   expect(clinic.probability).toBe(100)
   const detail = await (await page.request.get(`/api/deals/${clinic.id}`)).json()
   expect(detail.timeline[0].description).toBe('Moved from Negotiation to Won')

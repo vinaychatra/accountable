@@ -35,7 +35,11 @@ export function RecordHeader({
             <Pencil className="size-4" aria-hidden />
             Edit
           </Button>
-          <Button variant="secondary" onClick={onDelete} className="text-raspberry-text shadow-[inset_0_0_0_1px_var(--color-raspberry-text)]">
+          <Button
+            variant="secondary"
+            onClick={onDelete}
+            className="text-raspberry-text shadow-[inset_0_0_0_1px_var(--color-raspberry-text)]"
+          >
             <Trash className="size-4" aria-hidden />
             Delete
           </Button>

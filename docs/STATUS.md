@@ -49,3 +49,25 @@ The MVP is built: every phase of `docs/changes/mvp/plan.md` is done and `npm tes
   8. `ClosedRow`, the sheet, the alert dialog and the textarea have their own files, and the plan's list of UI parts matches what's there.
   `npm test` passes: 72 backend, 48 frontend and 36 end-to-end tests.
 - Docs reorganized for future changes (2026-11-30): the MVP's intent and plan moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement, and is the first thing to read. Each change gets `docs/changes/<branch name>/` with its own `intent.md` and `plan.md`. `docs/REVIEW.md` flags code the spec doesn't describe.
+- Coding standards added (2026-11-30): `docs/STANDARDS.md` has the coding guidelines. `AGENTS.md` points to it and `docs/REVIEW.md` checks changes against it.
+- Code brought in line with `docs/STANDARDS.md` (2026-11-30), with no change in behaviour:
+  - Long functions and components split into short ones with one purpose: the dashboard route, the seed, `DataTable`, the drag handling in `PipelinePage` (now `useCardDrag.ts`), and `scripts/dev.mjs` and `setup.mjs`.
+  - Copied code shared: `DealList`, `useDeleteAndLeave`, `isClosedStage`, `stopRowClick`, `recordPath`, the backend's `exists` and `record_stage_change`, and `stopProcessTree` in the scripts.
+  - `CloseDate` moved to its own file, and the activity form's schema moved to `activities/schema.ts`.
+  - Unclear names renamed.
+  - Brittle tests now check behaviour: the seed's stage-change order, the server banner's polling, and the end-to-end tests' CSS and DOM selectors, date helpers and checks that ran only once.
+  `npm test` passes: 72 backend, 48 frontend and 36 end-to-end tests.
+- `npm run check` added (2026-11-30). It runs Prettier, ESLint, tsc, ruff format, ruff check, ty, gitleaks and every test suite, with unit test coverage of at least 80%; `npm run check:quick` skips the end-to-end tests. `npm run format` fixes the formatting.
+  - ESLint uses the recommended TypeScript, React Hooks and jsx-a11y rules. Complexity is capped at 15 per function in ESLint and ruff (C901). gitleaks needs installing separately.
+  - TypeScript is pinned to 6.0, because typescript-eslint doesn't support TypeScript 7 yet.
+  - What the checks found is fixed, with no rule weakened or silenced:
+    - The forms focus their first field through the sheet, not `autoFocus`.
+    - The pickers' comboboxes have `aria-expanded` and `aria-controls`.
+    - Each pipeline card's drag handle is a button inside the card.
+    - The pipeline no longer reads refs during render.
+    - Long functions are split.
+    - The backend's types are fixed for ty.
+  - Frontend unit tests went from 48 to 278. Coverage is 100% of lines, and 96% of branches, which was 33%.
+  - Fixed a bug the new tests found: dropping a pipeline card that was deleted elsewhere while it was held threw an error.
+  - Test fix: toasts no longer carry over between unit tests.
+  `npm run check` passes: 72 backend, 278 frontend and 36 end-to-end tests.
