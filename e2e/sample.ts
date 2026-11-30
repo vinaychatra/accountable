@@ -1,4 +1,4 @@
-// The sample data's known figures, from docs/plan.md "Proof". backend/tests check the same.
+// The sample data's known figures, from docs/changes/mvp/plan.md "Proof". backend/tests check the same.
 export const SAMPLE = {
   openPipeline: '$352,000',
   openDeals: 9,

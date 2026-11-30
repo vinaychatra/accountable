@@ -1,4 +1,4 @@
-The MVP is built: every phase of `docs/plan.md` is done and `npm test` passes. Next: the course's Test stage.
+The MVP is built: every phase of `docs/changes/mvp/plan.md` is done and `npm test` passes. Next: the course's Test stage.
 
 ## How to run
 
@@ -16,10 +16,10 @@ The MVP is built: every phase of `docs/plan.md` is done and `npm test` passes. N
 
 ## Progress
 
-- Intent clarified (2026-11-29): delete behaviour, required fields, stage probabilities, close dates on Won/Lost, timeline scope and sample data size are now in `docs/intent.md`.
+- Intent clarified (2026-11-29): delete behaviour, required fields, stage probabilities, close dates on Won/Lost, timeline scope and sample data size are now in `docs/changes/mvp/intent.md`.
 - Spec agreed (2026-11-29): `docs/spec.md` has the requirements and design, with every concern resolved.
 - Mockup chosen (2026-11-29): the dashboard from mockup B and the pipeline from mockup C, under B's top bar. Recorded in "Chosen mockup" in `docs/spec.md`, with `docs/mockups/chosen-pipeline.html` showing the combined pipeline.
-- Plan written (2026-11-29): `docs/plan.md` has the files that change, the order of work in nine phases, the risks and the tests that prove it.
+- Plan written (2026-11-29): `docs/changes/mvp/plan.md` has the files that change, the order of work in nine phases, the risks and the tests that prove it.
 - Build, phase 0 done (2026-11-30): the three commands, the Python and frontend projects, and one test in each suite.
 - Build, phases 1 and 2 done (2026-11-30): the tables, the sample data (the mockups' 20 deals, with dates relative to today), the reset command, and every endpoint in the spec.
 - Build, phases 3 and 4 done (2026-11-30): the brand styles and shared parts, the top bar, and the Organizations, Contacts and Deals tables with their forms, pickers and delete dialog.
@@ -48,3 +48,4 @@ The MVP is built: every phase of `docs/plan.md` is done and `npm test` passes. N
   7. When cards are dropped faster than they save, only the last move to finish replaces the board, and a failed move with others still saving reloads the board once they've all finished. Vitest tests in `pipeline/api.test.tsx`.
   8. `ClosedRow`, the sheet, the alert dialog and the textarea have their own files, and the plan's list of UI parts matches what's there.
   `npm test` passes: 72 backend, 48 frontend and 36 end-to-end tests.
+- Docs reorganized for future changes (2026-11-30): the MVP's intent and plan moved to `docs/changes/mvp/`. `docs/spec.md` now describes the whole product as it stands, with the problem statement, and is the first thing to read. Each change gets `docs/changes/<branch name>/` with its own `intent.md` and `plan.md`. `docs/REVIEW.md` flags code the spec doesn't describe.
