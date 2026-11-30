@@ -43,7 +43,8 @@ htmlcov/
 coverage.xml
 coverage/
 
-# Local databases
+# Local databases: the user's data and the tests' data
+data/
 *.db
 *.sqlite
 *.sqlite3
