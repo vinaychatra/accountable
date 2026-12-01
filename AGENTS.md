@@ -42,7 +42,7 @@ Run `npm run check` before saying a piece of work is done, and fix any failures.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on every push to any branch: gitleaks first, then `npm run check`. When it fails, the Playwright report and test results are uploaded as the `playwright-report` artifact.
+`.github/workflows/ci.yml` runs on every push to any branch: gitleaks first, then `npm run check:quick`. CI leaves out the end-to-end tests, so they're checked only by running `npm run check`, `npm test` or `npm run test:e2e` yourself.
 
 ## Subagents
 
