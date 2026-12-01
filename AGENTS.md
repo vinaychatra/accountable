@@ -16,6 +16,7 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after the g
 
 - Read only the current change's folder: the one named after the current branch. The other folders are history, so don't read them.
 - When a change alters what the product does, update `docs/spec.md` as part of that change, so it keeps describing the whole product.
+- At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 
 ## Testing
 
