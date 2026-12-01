@@ -7,8 +7,8 @@ export function Toaster() {
       position="bottom-center"
       toastOptions={{
         classNames: {
-          toast: '!rounded-card !bg-ink !text-white !border-0 !shadow-lift !font-sans !text-[14px]',
-          error: '!bg-danger',
+          toast: '!rounded-card !bg-notice !text-notice-text !border-0 !shadow-lift !font-sans !text-[14px]',
+          error: '!bg-danger !text-white',
         },
       }}
     />

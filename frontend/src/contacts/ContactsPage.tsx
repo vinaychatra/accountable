@@ -113,7 +113,7 @@ function StatusTabs({
             onClick={() => onChange(tab.status)}
             className={cn(
               'inline-flex h-7 items-center gap-2 rounded-[6px] px-3 text-[13px] font-medium text-muted hover:text-ink',
-              isActive && 'bg-white font-semibold text-ink shadow-card',
+              isActive && 'bg-panel font-semibold text-ink shadow-card',
             )}
           >
             {tab.label}

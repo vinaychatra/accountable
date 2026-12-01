@@ -2,6 +2,7 @@ import { Plus } from 'lucide-react'
 import { Link, NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
 import { Mark } from './Mark'
+import { ThemeToggle } from './ThemeToggle'
 import { Button } from './ui/button'
 
 // The sections, in the intent's order. More sections become more tabs, then menus.
@@ -15,7 +16,7 @@ const SECTIONS = [
 
 export function TopBar({ onNewDeal }: { onNewDeal: () => void }) {
   return (
-    <header className="relative z-10 flex h-16 shrink-0 items-center gap-9 bg-white px-8 shadow-bar">
+    <header className="relative z-10 flex h-16 shrink-0 items-center gap-9 bg-panel px-8 shadow-bar">
       <Link
         to="/"
         className="flex items-center gap-2.5 text-[18px] font-semibold tracking-[-0.01em] text-ink hover:no-underline"
@@ -32,7 +33,7 @@ export function TopBar({ onNewDeal }: { onNewDeal: () => void }) {
             className={({ isActive }) =>
               cn(
                 'rounded-full px-3.5 py-2 text-[14.5px] font-medium text-muted hover:bg-page hover:text-ink hover:no-underline',
-                isActive && 'bg-sea font-semibold text-ink hover:bg-sea',
+                isActive && 'bg-sea font-semibold text-on-fill hover:bg-sea',
               )
             }
           >
@@ -40,10 +41,13 @@ export function TopBar({ onNewDeal }: { onNewDeal: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <Button className="ml-auto" onClick={onNewDeal}>
-        <Plus className="size-4" aria-hidden />
-        New deal
-      </Button>
+      <div className="ml-auto flex items-center gap-2">
+        <Button onClick={onNewDeal}>
+          <Plus className="size-4" aria-hidden />
+          New deal
+        </Button>
+        <ThemeToggle />
+      </div>
     </header>
   )
 }

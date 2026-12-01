@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 
-/** The white panel a chart's tooltip sits in. */
+/** The panel a chart's tooltip sits in. */
 export function ChartTip({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="rounded-[10px] bg-white px-3 py-2 text-[12px] leading-normal whitespace-nowrap shadow-lift">
+    <div className="rounded-[10px] bg-raised px-3 py-2 text-[12px] leading-normal whitespace-nowrap shadow-lift">
       <p className="font-semibold">{title}</p>
       {children}
     </div>

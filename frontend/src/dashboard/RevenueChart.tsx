@@ -4,8 +4,8 @@ import type { Dashboard } from './api'
 import { ChartTip, HiddenTable } from './ChartTip'
 import { useSize } from './useSize'
 
-const SEA = '#06D6A0'
-const AXIS = { fill: '#4F6D77', fontSize: 12, fontFamily: 'Instrument Sans' }
+const SEA = 'var(--color-sea)'
+const AXIS = { fill: 'var(--color-muted)', fontSize: 12, fontFamily: 'Instrument Sans' }
 
 type Month = Dashboard['months'][number] & { label: string }
 
@@ -26,11 +26,11 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
                 <stop offset="1" stopColor={SEA} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#E3EAEC" />
+            <CartesianGrid vertical={false} stroke="var(--color-grid)" />
             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={AXIS} dy={8} />
             <YAxis tickFormatter={moneyShort} axisLine={false} tickLine={false} tick={AXIS} width={52} tickCount={4} />
             <Tooltip
-              cursor={{ stroke: '#4F6D77', strokeOpacity: 0.35 }}
+              cursor={{ stroke: 'var(--color-muted)', strokeOpacity: 0.35 }}
               isAnimationActive={false}
               content={({ active, payload }) => {
                 const month = active ? (payload?.[0]?.payload as Month | undefined) : undefined
@@ -48,8 +48,8 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
               stroke={SEA}
               strokeWidth={2.5}
               fill="url(#revenue-fill)"
-              dot={{ r: 4, fill: SEA, stroke: '#fff', strokeWidth: 2 }}
-              activeDot={{ r: 6, fill: SEA, stroke: '#fff', strokeWidth: 2 }}
+              dot={{ r: 4, fill: SEA, stroke: 'var(--color-panel)', strokeWidth: 2 }}
+              activeDot={{ r: 6, fill: SEA, stroke: 'var(--color-panel)', strokeWidth: 2 }}
               isAnimationActive={false}
             >
               <LabelList
@@ -62,7 +62,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
                       className="num"
                       fontSize={13}
                       fontWeight={600}
-                      fill="#073B4C"
+                      fill="var(--color-ink)"
                     >
                       {money(Number(value))}
                     </text>

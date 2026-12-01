@@ -11,9 +11,9 @@ export function DealCard({ deal, lifted = false }: { deal: Deal; lifted?: boolea
   return (
     <div
       className={cn(
-        'rounded-card bg-white px-3.5 py-3 shadow-card',
+        'rounded-card bg-panel px-3.5 py-3 shadow-card',
+        lifted && 'rotate-[-1.5deg] cursor-grabbing bg-raised shadow-lift',
         deal.is_late && 'bg-late-card',
-        lifted && 'rotate-[-1.5deg] cursor-grabbing shadow-lift',
       )}
     >
       <div className="flex items-center justify-between gap-2">

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { STAGES } from '@/lib/stages'
 import { LateTag, Pill, StagePill, StatusPill } from './Pills'
 
 describe('Pills', () => {
@@ -15,14 +16,17 @@ describe('Pills', () => {
   })
 
   it('show a label in its color, with or without the dot', () => {
-    const look = { label: 'Proposal', fill: '#F78C6B', text: '#A44A2B', tint: '#FEEEE9' }
+    const look = STAGES.proposal
     render(
       <>
         <Pill look={look} />
         <Pill look={{ ...look, label: 'No dot' }} dot={false} />
       </>,
     )
-    expect(screen.getByText('Proposal')).toHaveStyle({ color: '#A44A2B', background: '#FEEEE9' })
+    // jsdom doesn't resolve CSS variables, so this reads the pill's own style.
+    const pill = screen.getByText('Proposal')
+    expect(pill.style.color).toBe('var(--color-coral-text)')
+    expect(pill.style.background).toBe('var(--color-coral-tint)')
     expect(screen.getByText('No dot')).toBeInTheDocument()
   })
 

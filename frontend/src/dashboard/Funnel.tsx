@@ -41,7 +41,7 @@ export function Funnel({ steps }: { steps: Dashboard['funnel'] }) {
               data={data}
               isAnimationActive={false}
               lastShapeType="rectangle"
-              stroke="#fff"
+              stroke="var(--color-panel)"
               strokeWidth={2}
             >
               {data.map((step) => (
@@ -55,7 +55,7 @@ export function Funnel({ steps }: { steps: Dashboard['funnel'] }) {
                   const middle = Number(y) + Number(bandHeight) / 2
                   return (
                     <g>
-                      <text x={labelsLeft} y={middle - 5} fontSize={13.5} fontWeight={600} fill="#073B4C">
+                      <text x={labelsLeft} y={middle - 5} fontSize={13.5} fontWeight={600} fill="var(--color-ink)">
                         {step.label}
                       </text>
                       <text
@@ -65,14 +65,14 @@ export function Funnel({ steps }: { steps: Dashboard['funnel'] }) {
                         className="num"
                         fontSize={13.5}
                         fontWeight={600}
-                        fill="#073B4C"
+                        fill="var(--color-ink)"
                       >
                         {money(step.value)}
                       </text>
-                      <text x={labelsLeft} y={middle + 13} fontSize={12} fill="#4F6D77">
+                      <text x={labelsLeft} y={middle + 13} fontSize={12} fill="var(--color-muted)">
                         {plural(step.count, 'deal')}
                       </text>
-                      <text x={width} y={middle + 13} textAnchor="end" fontSize={12} fill="#4F6D77">
+                      <text x={width} y={middle + 13} textAnchor="end" fontSize={12} fill="var(--color-muted)">
                         {step.share === null ? 'All deals' : `${step.share}% carried on`}
                       </text>
                     </g>

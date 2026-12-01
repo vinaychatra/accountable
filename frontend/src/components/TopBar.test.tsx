@@ -38,6 +38,15 @@ describe('TopBar', () => {
     expect(current.map((link) => link.textContent)).toEqual([section])
   })
 
+  it('ends with the mode toggle, after New deal', () => {
+    renderTopBar()
+    const controls = within(screen.getByRole('banner')).getAllByRole('button')
+    expect(controls.slice(-2).map((control) => control.getAttribute('aria-label') ?? control.textContent)).toEqual([
+      'New deal',
+      'Switch to dark mode',
+    ])
+  })
+
   it('starts a new deal from anywhere', async () => {
     const user = userEvent.setup()
     const { onNewDeal } = renderTopBar('/contacts')

@@ -10,30 +10,48 @@ export type ActivityType = 'note' | 'call' | 'email' | 'stage_change'
 
 export type Look = { label: string; fill: string; text: string; tint: string }
 
+type Tones = Omit<Look, 'label'>
+
+// Each color's fill, text shade and pill tint, from index.css, so they follow the mode.
+const SEA: Tones = { fill: 'var(--color-sea)', text: 'var(--color-sea-text)', tint: 'var(--color-sea-tint)' }
+const MARIGOLD: Tones = {
+  fill: 'var(--color-marigold)',
+  text: 'var(--color-marigold-text)',
+  tint: 'var(--color-marigold-tint)',
+}
+const CORAL: Tones = { fill: 'var(--color-coral)', text: 'var(--color-coral-text)', tint: 'var(--color-coral-tint)' }
+const CERULEAN: Tones = {
+  fill: 'var(--color-cerulean)',
+  text: 'var(--color-cerulean-text)',
+  tint: 'var(--color-cerulean-tint)',
+}
+const WON: Tones = { fill: 'var(--color-won)', text: 'var(--color-won-text)', tint: 'var(--color-won-tint)' }
+const SLATE: Tones = { fill: 'var(--color-slate)', text: 'var(--color-muted)', tint: 'var(--color-slate-tint)' }
+
 export const STAGE_ORDER: StageKey[] = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost']
 
 export const STAGES: Record<StageKey, Look> = {
-  new: { label: 'New', fill: '#06D6A0', text: '#047857', tint: '#DAF9F1' },
-  qualified: { label: 'Qualified', fill: '#FFC145', text: '#8A5A00', tint: '#FFF6E3' },
-  proposal: { label: 'Proposal', fill: '#F78C6B', text: '#A44A2B', tint: '#FEEEE9' },
-  negotiation: { label: 'Negotiation', fill: '#118AB2', text: '#0B6E8E', tint: '#DBEDF3' },
-  won: { label: 'Won', fill: '#073B4C', text: '#073B4C', tint: '#DAE2E4' },
-  lost: { label: 'Lost', fill: '#7E969D', text: '#4F6D77', tint: '#ECEFF0' },
+  new: { label: 'New', ...SEA },
+  qualified: { label: 'Qualified', ...MARIGOLD },
+  proposal: { label: 'Proposal', ...CORAL },
+  negotiation: { label: 'Negotiation', ...CERULEAN },
+  won: { label: 'Won', ...WON },
+  lost: { label: 'Lost', ...SLATE },
 }
 
 export const STATUS_ORDER: Status[] = ['lead', 'qualified', 'customer']
 
 export const STATUSES: Record<Status, Look> = {
-  lead: { label: 'Lead', fill: '#F78C6B', text: '#A44A2B', tint: '#FEEEE9' },
-  qualified: { label: 'Qualified', fill: '#FFC145', text: '#8A5A00', tint: '#FFF6E3' },
-  customer: { label: 'Customer', fill: '#06D6A0', text: '#047857', tint: '#DAF9F1' },
+  lead: { label: 'Lead', ...CORAL },
+  qualified: { label: 'Qualified', ...MARIGOLD },
+  customer: { label: 'Customer', ...SEA },
 }
 
 export const ACTIVITY_TYPES: Record<ActivityType, Look & { icon: LucideIcon }> = {
-  note: { label: 'Note', fill: '#FFC145', text: '#8A5A00', tint: '#FFF6E3', icon: StickyNote },
-  call: { label: 'Call', fill: '#06D6A0', text: '#047857', tint: '#DAF9F1', icon: Phone },
-  email: { label: 'Email', fill: '#F78C6B', text: '#A44A2B', tint: '#FEEEE9', icon: Mail },
-  stage_change: { label: 'Stage change', fill: '#118AB2', text: '#0B6E8E', tint: '#DBEDF3', icon: ArrowRightLeft },
+  note: { label: 'Note', ...MARIGOLD, icon: StickyNote },
+  call: { label: 'Call', ...SEA, icon: Phone },
+  email: { label: 'Email', ...CORAL, icon: Mail },
+  stage_change: { label: 'Stage change', ...CERULEAN, icon: ArrowRightLeft },
 }
 
 /** Won and lost deals are closed, and carry the date they closed. */

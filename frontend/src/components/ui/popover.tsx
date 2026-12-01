@@ -17,7 +17,7 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          'z-50 w-(--radix-popover-trigger-width) rounded-card bg-white p-1 shadow-lift outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0',
+          'z-50 w-(--radix-popover-trigger-width) rounded-card bg-raised p-1 shadow-lift outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0',
           className,
         )}
         {...props}

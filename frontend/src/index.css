@@ -3,19 +3,33 @@
 
 /* The brand, as CSS variables (docs/spec.md, "Look and feel"). Tailwind makes each one a
    class: bg-sea, text-sea-text, bg-sea-tint, rounded-panel, shadow-panel and so on.
-   A dark mode would change these values and nothing else. */
+   These are the light values. The dark block below gives the same variables their dark
+   values, so the classes follow the mode with no dark: variants anywhere. Nothing outside
+   this file sets a color of its own. */
 @theme {
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --color-page: #f0f4f5;
+  --color-panel: #fff;
+  /* Anything floating over the page: dialogs, the side panel, pickers, tooltips, a lifted card. */
+  --color-raised: #fff;
   --color-ink: #073b4c;
   --color-muted: #4f6d77;
   --color-mist: #cdd8db;
   --color-grid: #e3eaec;
   --color-line: #eaf0f1;
   --color-hover: #f6f9f9;
+  --color-skeleton: #eaf0f1;
+  --color-input-line: #cdd8db;
+  --color-checkbox-line: #9fb2b8;
+  --color-overlay: rgb(7 59 76 / 0.35);
+  /* Text on the bright fills (Sea Green, Marigold, Coral): Midnight in both modes. */
+  --color-on-fill: #073b4c;
+  /* Short messages and tooltips. */
+  --color-notice: #073b4c;
+  --color-notice-text: #fff;
 
   --color-sea: #06d6a0;
   --color-sea-dark: #05c793;
@@ -37,7 +51,11 @@
   --color-midnight-tint: #dae2e4;
   --color-slate: #7e969d;
   --color-slate-tint: #eceff0;
+  --color-won: #073b4c;
+  --color-won-text: #073b4c;
+  --color-won-tint: #dae2e4;
   --color-danger: #b42a4d;
+  --color-danger-hover: #9c2342;
 
   --radius-panel: 18px;
   --radius-hero: 22px;
@@ -48,6 +66,51 @@
   --shadow-card: 0 1px 2px rgba(7, 59, 76, 0.06);
   --shadow-lift: 0 2px 4px rgba(7, 59, 76, 0.08), 0 18px 40px rgba(7, 59, 76, 0.18);
   --shadow-bar: 0 1px 3px rgba(7, 59, 76, 0.06);
+}
+
+/* Dark mode: the same variables with the spec's dark values. Only the ones that change are here.
+   Pill tints are 18% of the fill over black. lib/theme.ts sets the attribute. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-panel: #000;
+  --color-raised: #0a3240;
+  --color-ink: #cdd8db;
+  --color-muted: #93aab1;
+  --color-mist: #1f4552;
+  --color-grid: #143440;
+  --color-line: #102b35;
+  --color-hover: #061a21;
+  --color-skeleton: #12303a;
+  --color-input-line: #2e5866;
+  --color-checkbox-line: #2e5866;
+  --color-overlay: rgb(0 0 0 / 0.6);
+  --color-notice: #0a3240;
+  --color-notice-text: #cdd8db;
+
+  --color-sea-text: #5eebc4;
+  --color-sea-tint: #01271d;
+  --color-marigold-text: #ffd27a;
+  --color-marigold-tint: #2e230c;
+  --color-coral-text: #ffad94;
+  --color-coral-tint: #2c1913;
+  --color-cerulean-text: #6ccbeb;
+  --color-cerulean-tint: #031920;
+  --color-raspberry-text: #ff8fa9;
+  --color-raspberry-tint: #2b0d14;
+  --color-late-card: #18070b;
+  --color-midnight-tint: #252727;
+  --color-slate-tint: #171b1c;
+  --color-won: #cdd8db;
+  --color-won-text: #cdd8db;
+  --color-won-tint: #252727;
+
+  /* Shadows barely show on dark, so floating parts stand apart by the raised surface instead. */
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-lift: 0 2px 4px rgba(0, 0, 0, 0.3), 0 18px 40px rgba(0, 0, 0, 0.5);
+  --shadow-bar: none;
 }
 
 @layer base {
@@ -95,7 +158,7 @@
 
 @layer components {
   .panel {
-    background: #fff;
+    background: var(--color-panel);
     border-radius: var(--radius-panel);
     box-shadow: var(--shadow-panel);
     padding: 22px 24px;

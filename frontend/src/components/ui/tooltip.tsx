@@ -11,7 +11,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactNod
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content
           sideOffset={6}
-          className="z-50 rounded-[6px] bg-ink px-2 py-1 text-[12px] font-medium text-white data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0"
+          className="z-50 rounded-[6px] bg-notice px-2 py-1 text-[12px] font-medium text-notice-text data-[state=delayed-open]:animate-in data-[state=delayed-open]:fade-in-0"
         >
           {label}
         </TooltipPrimitive.Content>

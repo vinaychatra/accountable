@@ -4,9 +4,9 @@ import type { Dashboard } from './api'
 import { ChartTip, HiddenTable } from './ChartTip'
 import { useSize } from './useSize'
 
-const WON = '#073B4C'
-const LOST = '#7E969D'
-const AXIS = { fill: '#4F6D77', fontSize: 12, fontFamily: 'Instrument Sans' }
+const WON = 'var(--color-won)'
+const LOST = 'var(--color-slate)'
+const AXIS = { fill: 'var(--color-muted)', fontSize: 12, fontFamily: 'Instrument Sans' }
 
 type Month = Dashboard['months'][number] & { label: string }
 type SegmentProps = { x?: number; y?: number; width?: number; height?: number; fill?: string; payload?: Month }
@@ -50,7 +50,7 @@ export function DealsClosedChart({ months }: { months: Dashboard['months'] }) {
             margin={{ top: 14, right: 8, bottom: 4, left: 0 }}
             barCategoryGap="30%"
           >
-            <CartesianGrid vertical={false} stroke="#E3EAEC" />
+            <CartesianGrid vertical={false} stroke="var(--color-grid)" />
             <XAxis dataKey="label" axisLine={false} tickLine={false} tick={AXIS} dy={8} />
             <YAxis
               domain={[0, top]}
@@ -62,7 +62,7 @@ export function DealsClosedChart({ months }: { months: Dashboard['months'] }) {
               width={28}
             />
             <Tooltip
-              cursor={{ fill: '#F0F4F5' }}
+              cursor={{ fill: 'var(--color-page)', stroke: 'var(--color-mist)' }}
               isAnimationActive={false}
               content={({ active, payload }) => {
                 const month = active ? (payload?.[0]?.payload as Month | undefined) : undefined

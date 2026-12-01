@@ -3,7 +3,7 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 export const fieldClass =
-  'w-full rounded-control bg-white px-3 text-[14px] text-ink shadow-[inset_0_0_0_1px_var(--color-mist)] outline-none transition-shadow placeholder:text-muted/70 focus:shadow-[inset_0_0_0_1.5px_var(--color-cerulean)] focus-visible:outline-none aria-[invalid=true]:shadow-[inset_0_0_0_1.5px_var(--color-raspberry)] disabled:bg-page disabled:text-muted'
+  'w-full rounded-control bg-panel px-3 text-[14px] text-ink shadow-[inset_0_0_0_1px_var(--color-input-line)] outline-none transition-shadow placeholder:text-muted/70 focus:shadow-[inset_0_0_0_1.5px_var(--color-cerulean)] focus-visible:outline-none aria-[invalid=true]:shadow-[inset_0_0_0_1.5px_var(--color-raspberry)] disabled:bg-page disabled:text-muted'
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(fieldClass, 'h-9', className)} {...props} />

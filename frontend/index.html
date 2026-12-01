@@ -5,6 +5,14 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
+    <script>
+      // Dark mode, set before the page draws so it doesn't flash light first. The key matches src/lib/theme.ts.
+      try {
+        if (localStorage.getItem('accountable-theme') === 'dark') document.documentElement.dataset.theme = 'dark'
+      } catch {
+        // Storage is blocked, so the page opens in light mode.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

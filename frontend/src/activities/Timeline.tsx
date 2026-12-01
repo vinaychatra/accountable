@@ -89,7 +89,7 @@ function Entry({
       aria-label={isStageChange ? entry.description : `${activityType.label}: ${entry.description}`}
     >
       <span
-        className="relative grid size-8 place-items-center rounded-full shadow-[0_0_0_3px_#fff]"
+        className="relative grid size-8 place-items-center rounded-full shadow-[0_0_0_3px_var(--color-panel)]"
         style={{ background: activityType.tint, color: activityType.text }}
       >
         <Icon className="size-4" aria-hidden />

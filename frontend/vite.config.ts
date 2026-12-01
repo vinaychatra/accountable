@@ -20,7 +20,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
-    css: false,
+    // Stylesheets stay out of the tests, but a test may read one as text (colors.test.ts reads index.css).
+    css: { include: [/\.css\?raw$/] },
     coverage: {
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],

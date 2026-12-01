@@ -64,7 +64,7 @@ export function LogActivity({ on }: { on: { contact_id: number } | { deal_id: nu
             aria-label="Type"
             value={field.value}
             onValueChange={(value) => value && field.onChange(value)}
-            className="bg-white"
+            className="bg-panel"
           >
             {LOGGABLE_TYPES.map((type) => {
               const Icon = ACTIVITY_TYPES[type].icon

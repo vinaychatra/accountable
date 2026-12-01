@@ -43,7 +43,7 @@ export function Column({ column, deals, onAdd }: Props) {
             size="icon"
             aria-label={`Add deal in ${column.label}`}
             onClick={onAdd}
-            className="ml-auto size-[26px] text-inherit hover:bg-white/70 hover:text-inherit"
+            className="ml-auto size-[26px] text-inherit hover:bg-panel/70 hover:text-inherit"
           >
             <Plus className="size-4" aria-hidden />
           </Button>
@@ -62,8 +62,8 @@ export function Column({ column, deals, onAdd }: Props) {
             'min-h-24 flex-1 overflow-y-auto [scrollbar-width:thin]',
             column.open
               ? '-mx-[3px] grid content-start gap-2.5 px-[3px] pt-0.5 pb-1.5'
-              : 'rounded-[14px] bg-white px-3.5 py-1 shadow-panel [&>*+*]:shadow-[0_-1px_0_var(--color-line)]',
-            isOver && deals.length === 0 && 'rounded-card bg-white/60',
+              : 'rounded-[14px] bg-panel px-3.5 py-1 shadow-panel [&>*+*]:shadow-[0_-1px_0_var(--color-line)]',
+            isOver && deals.length === 0 && 'rounded-card bg-panel/60',
           )}
         >
           {deals.map((deal) => (
