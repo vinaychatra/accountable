@@ -44,6 +44,12 @@ Run `npm run check` before saying a piece of work is done, and fix any failures.
 
 `.github/workflows/ci.yml` runs on every push to any branch: gitleaks first, then `npm run check`. When it fails, the Playwright report and test results are uploaded as the `playwright-report` artifact.
 
+## Subagents
+
+In `.claude/agents/`, both on Sonnet. Neither changes any code.
+- `reviewer`: reviews the branch's changes against `docs/REVIEW.md` and reports findings by severity. A hook (`.claude/hooks/reviewer-read-only.mjs`) limits its shell to commands that read.
+- `ui-check`: checks the running app (`npm run dev`) in the browser with the Playwright MCP server, against the brand skill and `docs/spec.md`. Its screenshots go in `.playwright-mcp/`.
+
 ## Hooks
 
 - **git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs ESLint, tsc, ruff check, ty and gitleaks on what's staged. No tests. It refuses every commit if gitleaks isn't installed.
