@@ -38,6 +38,10 @@ Fix what the checks find. Don't weaken a rule, and don't silence one with a disa
 
 Run `npm run check` before saying a piece of work is done, and fix any failures.
 
+## CI
+
+`.github/workflows/ci.yml` runs on every push to any branch: gitleaks first, then `npm run check`. When it fails, the Playwright report and test results are uploaded as the `playwright-report` artifact.
+
 ## Hooks
 
 - **git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs ESLint, tsc, ruff check, ty and gitleaks on what's staged. No tests. It refuses every commit if gitleaks isn't installed.
