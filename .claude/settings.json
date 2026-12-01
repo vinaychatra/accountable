@@ -20,6 +20,15 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-env.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/use-uv.mjs\""
+          }
+        ]
       }
     ],
     "Stop": [

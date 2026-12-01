@@ -3,14 +3,18 @@
 // when Claude is already continuing because of this hook, it lets Claude stop, so it can't loop.
 import { spawnSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
+import path from 'node:path'
 
 const MAX_REASON = 12000
+// The repo root, not the session's current folder: after a `cd frontend`, npm would find the
+// frontend's package.json, which has no check:quick.
+const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..')
 
 const input = JSON.parse(readFileSync(0, 'utf8') || '{}')
 if (input.stop_hook_active) process.exit(0)
 
 const result = spawnSync('npm', ['run', 'check:quick'], {
-  cwd: input.cwd || process.cwd(),
+  cwd: REPO_ROOT,
   encoding: 'utf8',
   env: { ...process.env, NO_COLOR: '1', FORCE_COLOR: '0' },
   shell: process.platform === 'win32',

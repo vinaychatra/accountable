@@ -1,4 +1,4 @@
-The MVP is built: every phase of `docs/changes/mvp/plan.md` is done and `npm test` passes. Next: the course's Test stage.
+The MVP, the harness and dark mode are built, and `npm run check` passes. Next: merge `dark-mode` into `main`.
 
 ## How to run
 
@@ -81,8 +81,18 @@ The MVP is built: every phase of `docs/changes/mvp/plan.md` is done and `npm tes
   - Every color is a variable in `frontend/src/index.css`: the light set in `@theme`, and the dark set in `:root[data-theme='dark']`, with `color-scheme: dark` for the browser's own controls. The colors that were hard-coded (charts, `lib/stages.ts`, the mark, white panels and buttons) now use the variables, with new ones for panels, the raised surface, text on bright fills, toasts and tooltips, the overlay, skeletons, input outlines and Won.
   - `lib/theme.ts` saves the choice in local storage (`accountable-theme`) and sets `data-theme` on `<html>`. An inline script in `index.html` sets it before the page draws, so there's no flash of light. Blocked storage means light mode.
   - `ThemeToggle` (moon or sun) sits after "New deal" in the top bar.
-  - The deals-closed chart's hover band had Recharts' default `#ccc` outline, which showed in dark mode. It now uses Sea Mist, which looks the same in light mode.
+  - The deals-closed chart's hover band had Recharts' default `#ccc` outline, which showed in dark mode. It now uses the `mist` color: `#CDD8DB` in light mode, close to the old grey but not the same, and `#1F4552` in dark mode. The plan didn't mention this.
   - `vite.config.ts` lets tests read a stylesheet as raw text (`?raw`), so `colors.test.ts` can check `index.css`. Other stylesheets stay out of the tests as before.
   - Light mode checked against screenshots taken before the change: every screen matches pixel for pixel apart from the top bar's right end and the clock in "When it happened". Screenshots of the dashboard and pipeline in both modes are in `docs/changes/dark-mode/`.
   - New tests: `colors.test.ts` (no hard-coded colors, every variable defined, contrast in both modes), `theme.test.ts`, `ThemeToggle.test.tsx`, the toggle's place in `TopBar.test.tsx`, and `e2e/theme.spec.ts` (default, every page, switching, remembered after a reload, no flash, dialogs and messages, back to light).
   `npm run check` passes: 72 backend, 304 frontend and 42 end-to-end tests.
+- Dark mode reviewed against `docs/REVIEW.md` (2026-12-01). No Important findings, so nothing was fixed. The nits, all still open:
+  1. The deals-closed chart's hover outline changed slightly in light mode, which the intent rules out and the plan doesn't mention (`DealsClosedChart.tsx`).
+  2. `colors.test.ts` checks the focus ring at 3:1, but the spec says 3.4:1. The plan says 3:1, so the plan and the spec disagree.
+  3. `colors.test.ts`'s white and black check skips any line containing `bg-danger`, not just the white text on the danger fill.
+  4. The probability meter's empty bars use `line`, not `mist` as the spec says. It was already like this in light mode, and in dark mode the bars barely show on a black card (`DealCard.tsx`).
+- Harness improved after dark mode (2026-12-01), following `docs/IMPROVE.md`:
+  - The Stop hook runs `npm run check:quick` from the repo root. It used to run from the session's current folder, so after a `cd frontend/src` it failed with "Missing script".
+  - A new PreToolUse hook (`.claude/hooks/use-uv.mjs`) blocks shell commands that run `python`, `python3` or `pip` directly. Three sessions, including dark mode's build, had run `python3`.
+  - `spec.md` and `plan.md` disagreed in both reviews so far: the close date in the MVP and the focus ring in dark mode. `AGENTS.md` now says the plan takes its figures from the spec and that any departure updates the docs, and `docs/REVIEW.md` checks that the two agree.
+  - `docs/REVIEW.md` asks for the review's findings to go in `docs/STATUS.md`. Dark mode's weren't recorded anywhere, and `docs/IMPROVE.md` needs them.

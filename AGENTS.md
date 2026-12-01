@@ -16,6 +16,7 @@ Each change has its own folder, `docs/changes/<branch name>/`, named after the g
 
 - Read only the current change's folder: the one named after the current branch. The other folders are history, so don't read them.
 - When a change alters what the product does, update `docs/spec.md` as part of that change, so it keeps describing the whole product.
+- `plan.md` takes its figures and behaviour from `docs/spec.md`, and tests check the spec's figure, not a looser one. If the plan or the build settles something differently, such as a contrast ratio, a file layout or a look that changes in light mode, update `spec.md` or `plan.md` in the same change so the docs and the code agree, and say so in `docs/STATUS.md`.
 - At Deploy, after the review fixes and before the merge, follow `docs/IMPROVE.md` to improve the harness.
 
 ## Testing
@@ -47,7 +48,8 @@ Run `npm run check` before saying a piece of work is done, and fix any failures.
 
 - **git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs ESLint, tsc, ruff check, ty and gitleaks on what's staged. No tests. It refuses every commit if gitleaks isn't installed.
 - **Claude Code** (`.claude/settings.json`, scripts in `.claude/hooks/`):
-  - When Claude finishes a turn, `npm run check:quick` runs, and any failure is sent back to fix. It blocks once, then lets Claude stop.
+  - When Claude finishes a turn, `npm run check:quick` runs from the repo root, and any failure is sent back to fix. It blocks once, then lets Claude stop.
   - Edits to `.env` (and `.env.local` and the like, but not `.env.example`) are blocked, as is any shell command that names one. The user edits `.env`.
+  - Shell commands that run `python`, `python3` or `pip` directly are blocked. Use `uv run python ...` and `uv add`.
 
 Update `docs/STATUS.md` when you finish a piece of work
