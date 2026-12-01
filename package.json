@@ -18,9 +18,11 @@
     "seed": "uv run python -m backend.seed",
     "test:backend": "uv run pytest",
     "test:frontend": "npm run test -w frontend",
-    "test:e2e": "playwright test -c e2e"
+    "test:e2e": "playwright test -c e2e",
+    "prepare": "lefthook install"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.1"
+    "@playwright/test": "^1.65.1",
+    "lefthook": "^2.2.4"
   }
 }

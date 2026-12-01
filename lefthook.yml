@@ -1,0 +1,36 @@
+# Git hooks, installed by `npm install`. The pre-commit hook formats the staged files, then runs
+# lint, types and gitleaks. It skips the tests to stay quick: `npm run check` runs those.
+# doublestar makes `**` match zero folders too, so `backend/**/*.py` includes `backend/main.py`.
+glob_matcher: doublestar
+
+pre-commit:
+  piped: true
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: frontend formatting (Prettier)
+            root: frontend/
+            glob: 'frontend/**'
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: backend formatting (ruff format)
+            glob: 'backend/**/*.py'
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: frontend lint and complexity (ESLint)
+            run: npm run lint -w frontend
+          - name: frontend types (tsc)
+            run: npm run typecheck -w frontend
+          - name: backend lint and complexity (ruff check)
+            run: uv run ruff check backend
+          - name: backend types (ty)
+            run: uv run ty check backend
+          - name: secrets (gitleaks)
+            run: node scripts/gitleaks-staged.mjs

@@ -71,3 +71,7 @@ The MVP is built: every phase of `docs/changes/mvp/plan.md` is done and `npm tes
   - Fixed a bug the new tests found: dropping a pipeline card that was deleted elsewhere while it was held threw an error.
   - Test fix: toasts no longer carry over between unit tests.
   `npm run check` passes: 72 backend, 278 frontend and 36 end-to-end tests.
+- Hooks added (2026-11-30):
+  - A lefthook pre-commit hook (`lefthook.yml`, installed by `npm install`): Prettier and ruff format fix the staged files and stage them again, then ESLint, tsc, ruff check, ty and gitleaks (on what's staged) run. No tests. Without gitleaks, it refuses the commit and says how to install it.
+  - A Claude Code Stop hook (`.claude/hooks/check-on-stop.mjs`) runs `npm run check:quick` when Claude finishes a turn and sends the failed steps' output back to fix. It blocks once, then lets Claude stop.
+  - A Claude Code PreToolUse hook (`.claude/hooks/protect-env.mjs`) blocks file edits to `.env` and `.env.*` other than `.env.example`, and any shell command that names one.

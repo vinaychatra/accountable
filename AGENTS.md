@@ -38,4 +38,11 @@ Fix what the checks find. Don't weaken a rule, and don't silence one with a disa
 
 Run `npm run check` before saying a piece of work is done, and fix any failures.
 
+## Hooks
+
+- **git pre-commit** (lefthook, `lefthook.yml`, installed by `npm install`): formats the staged files, then runs ESLint, tsc, ruff check, ty and gitleaks on what's staged. No tests. It refuses every commit if gitleaks isn't installed.
+- **Claude Code** (`.claude/settings.json`, scripts in `.claude/hooks/`):
+  - When Claude finishes a turn, `npm run check:quick` runs, and any failure is sent back to fix. It blocks once, then lets Claude stop.
+  - Edits to `.env` (and `.env.local` and the like, but not `.env.example`) are blocked, as is any shell command that names one. The user edits `.env`.
+
 Update `docs/STATUS.md` when you finish a piece of work
